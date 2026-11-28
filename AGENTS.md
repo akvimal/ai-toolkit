@@ -4,7 +4,7 @@ Instructions for any AI agent (Claude Code, Hermes, ...) or person changing this
 
 ## Layout rules
 
-- `bundles/<name>/` is one bundle. `bundle.yaml` is its provider-neutral manifest (name, version, description, targets, model_need).
+- `bundles/<name>/` is one bundle. `bundle.yaml` is its provider-neutral manifest (name, version, description, targets, model_need, scope: `project` by default or `user`).
 - `bundles/<name>/skills/` holds the **only** copy of each skill, in the Agent Skills format (SKILL.md + optional `references/`, `scripts/`, `templates/`). Every target agent reads it from here.
 - Provider adapters sit beside the skills and are used by one agent only:
   - Claude Code: `.claude-plugin/plugin.json`, `agents/`, `hooks/`

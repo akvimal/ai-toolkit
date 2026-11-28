@@ -3,7 +3,11 @@
 
   python scripts/install_hermes.py           # dry run: show what would change
   python scripts/install_hermes.py --write   # apply (backs up config.yaml first)
+  ... --bundle <name>                        # also connect this bundle (repeatable)
   ... --dir <path>                           # where the stable checkout lives
+
+Hermes has no per-project setting: it connects bundles with 'scope: user' plus any you name.
+Bundles connected earlier stay connected.
 
 Hermes reads skills straight from disk, so it gets its own checkout of the 'stable' branch
 (default: next to this one, named <folder>-stable), never this working folder.
@@ -19,6 +23,7 @@ Run it from the machine (or WSL distro) where Hermes runs: the paths it writes a
 stable checkout's paths as seen from there (e.g. /mnt/d/workspace/ai-toolkit-stable).
 Note: rewriting config.yaml with PyYAML drops comments - the backup keeps the original.
 """
+import argparse
 import shutil
 import subprocess
 import sys
@@ -27,7 +32,7 @@ from pathlib import Path
 import os
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import REPO, ROOT, STABLE, bundles, load_yaml  # noqa: E402
+from _common import REPO, ROOT, STABLE, bundle_scope, bundles, load_yaml  # noqa: E402
 
 HOME = Path(os.environ.get("HERMES_HOME", Path.home() / ".hermes"))
 MANAGED = "# managed by ai-toolkit (scripts/install_hermes.py) - edit the toolkit copy, not this file\n"
@@ -35,6 +40,12 @@ MANAGED = "# managed by ai-toolkit (scripts/install_hermes.py) - edit the toolki
 
 def default_checkout(root: Path = ROOT) -> Path:
     return root if root.name.endswith(f"-{STABLE}") else root.with_name(f"{root.name}-{STABLE}")
+
+
+def select(scopes: dict, requested: list):
+    """Return (bundle names to connect, errors) for released Hermes bundles {name: scope}."""
+    errors = [f"no released Hermes bundle named '{n}'" for n in requested if n not in scopes]
+    return sorted(n for n, scope in scopes.items() if scope == "user" or n in requested), errors
 
 
 def external_dirs(current, wanted, dev_root: Path, checkout: Path):
@@ -64,7 +75,7 @@ def sync_checkout(checkout: Path) -> bool:
     return r.returncode == 0
 
 
-def main(write: bool, checkout: Path) -> int:
+def main(write: bool, checkout: Path, requested: list) -> int:
     import yaml
 
     checkout = checkout.resolve()
@@ -72,10 +83,16 @@ def main(write: bool, checkout: Path) -> int:
     if write and not sync_checkout(checkout):
         return 1
     source = checkout if (checkout / "bundles").is_dir() else ROOT  # dry run before the first clone
-    targets = [(checkout / "bundles" / d.name, m) for d, m in bundles(source)
-               if "hermes" in (m.get("targets") or [])]
+    available = [(d, m) for d, m in bundles(source) if "hermes" in (m.get("targets") or [])]
+    names, errors = select({m["name"]: bundle_scope(m) for _, m in available}, requested)
+    if errors:
+        for e in errors:
+            print(f"ERROR {e}")
+        return 1
+    targets = [(checkout / "bundles" / d.name, m) for d, m in available if m["name"] in names]
     if not targets:
-        print("No bundles target hermes.")
+        everything = ", ".join(sorted(m["name"] for _, m in available)) or "none"
+        print(f"No bundle to connect. Available: {everything} (use --bundle <name>)")
         return 0
     wanted = [(d / "skills").as_posix() for d, _ in targets]
 
@@ -132,6 +149,9 @@ def main(write: bool, checkout: Path) -> int:
 
 
 if __name__ == "__main__":
-    args = sys.argv[1:]
-    target = Path(args[args.index("--dir") + 1]) if "--dir" in args else default_checkout()
-    sys.exit(main("--write" in args, target))
+    parser = argparse.ArgumentParser(description="Connect Hermes Agent to the released toolkit.")
+    parser.add_argument("--write", action="store_true", help="apply the changes (default: dry run)")
+    parser.add_argument("--bundle", action="append", default=[], help="also connect this bundle (repeatable)")
+    parser.add_argument("--dir", type=Path, default=default_checkout(), help="stable checkout folder")
+    args = parser.parse_args()
+    sys.exit(main(args.write, args.dir, args.bundle))

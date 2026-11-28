@@ -47,7 +47,7 @@ Keep the skills, agents and hooks for one domain (SDLC, travel, personal assista
 
 ```
 bundles/<name>/
-├── bundle.yaml          # name, version, description, targets, model_need
+├── bundle.yaml          # name, version, description, targets, model_need, scope
 ├── skills/              # portable: Claude Code and Hermes
 ├── agents/  hooks/      # Claude only, added by hand when needed
 ├── evals/               # behaviour checks for the skills
@@ -80,8 +80,7 @@ Then, for a Hermes target, replace `TODO-first-skill` in `bundles/travel/hermes/
 | Only meaningful to one application | Not here | Keep it in that repo's `.claude/skills/` |
 
 **Current limits**
-- `install_claude.py` installs **every** Claude bundle at user scope, and `install_hermes.py` connects every Hermes bundle. With more than one domain, use the commands above for Claude instead of the installer.
-- The `evals` workflow runs `sdlc` only.
+- Hermes has no per-project setting: a connected bundle loads in every Hermes session.
 - Versions and tags are per bundle, but `stable` is shared: promoting releases whatever is on `main` for all bundles. Keep unfinished work on branches.
 
 **Rules**
@@ -98,21 +97,23 @@ Installers read the **released** toolkit (the `stable` branch), never the folder
 **Claude Code** (every project on this machine):
 ```
 python scripts/install_claude.py         # dry run
-python scripts/install_claude.py --run   # install, or update to the latest release
+python scripts/install_claude.py --run   # add/update the marketplace and install 'scope: user' bundles
+python scripts/install_claude.py --run --bundle sdlc --project <path>   # enable sdlc in one project (also updates it)
 ```
+Each bundle's `bundle.yaml` says `scope: project` (the default; `sdlc` is one) or `scope: user`. Nothing is uninstalled for you: if a project bundle is still installed for your user, the installer prints the command that removes it.
 Then `/reload-plugins`. If the earlier toolkit is installed: `/plugin marketplace remove lean-sdlc-tools`.
-Without a checkout (no `/sdlc` shortcut):
+Without a checkout, run inside the project:
 ```
 claude plugin marketplace add akvimal/ai-toolkit#stable
-claude plugin install sdlc@vimal-ai
+claude plugin install sdlc@vimal-ai --scope project
 ```
 
 **Hermes** (run where Hermes runs - inside WSL if that's where it is):
 ```
 python scripts/install_hermes.py         # dry run
-python scripts/install_hermes.py --write # clone or update ../ai-toolkit-stable, then connect Hermes
+python scripts/install_hermes.py --write --bundle sdlc   # clone or update ../ai-toolkit-stable, then connect Hermes
 ```
-Then start a new Hermes session: `/bundles`, `/sdlc`.
+Hermes has no per-project setting, so it connects `scope: user` bundles plus those named with `--bundle`. Then start a new Hermes session: `/bundles`, `/sdlc`.
 
 **Each project:** open it in either agent and run the sdlc **init** skill (`/sdlc:init` in Claude, `/init` in Hermes). It writes `AGENTS.md`, `docs/sdlc/`, `.githooks/`, CI and templates, plus `CLAUDE.md` and `.claude/` if the team uses Claude Code.
 
@@ -141,7 +142,7 @@ claude plugin eval bundles/sdlc --case gate-g1-holds --runs 1 --scaffold --trust
 ```
 `--scaffold` runs the case's `fixture.sh` on your machine, so use it only on cases you trust. Results go to `bundles/sdlc/evals/results/` (gitignored).
 
-The whole suite in CI: **Actions → evals → Run workflow**. It needs the repository secret `ANTHROPIC_API_KEY`. Scores are reported and do not block pull requests or promotion.
+A bundle's whole suite in CI: **Actions → evals → Run workflow** (input `bundle`, default `sdlc`). It needs the repository secret `ANTHROPIC_API_KEY`. Scores are reported and do not block pull requests or promotion.
 
 ## Daily use
 

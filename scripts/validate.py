@@ -18,7 +18,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from _common import bundles, load_yaml, skill_dirs, split_frontmatter  # noqa: E402
+from _common import SCOPES, bundle_scope, bundles, load_yaml, skill_dirs, split_frontmatter  # noqa: E402
 
 errors: list[str] = []
 warnings: list[str] = []
@@ -94,6 +94,8 @@ def check_bundles():
             continue
         if m.get("name") != bdir.name:
             errors.append(f"{b}/bundle.yaml: name '{m.get('name')}' must equal folder name '{bdir.name}'")
+        if bundle_scope(m) not in SCOPES:
+            errors.append(f"{b}/bundle.yaml: scope must be one of {', '.join(SCOPES)}")
         targets = set(m.get("targets") or [])
         if targets - KNOWN_TARGETS:
             errors.append(f"{b}/bundle.yaml: unknown targets {sorted(targets - KNOWN_TARGETS)}")
