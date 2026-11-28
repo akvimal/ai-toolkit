@@ -1,5 +1,10 @@
 # Changelog
 
+## Toolkit - 2026-11-28
+
+- Fix on Windows: hook test sends LF input to `pre-push`; Claude CLI output is read as UTF-8.
+- Add `.gitignore` (Python caches, local env and settings files, OS files).
+
 ## sdlc 0.2.0 - 2026-11-28
 
 - Moved into the provider-neutral `ai-toolkit` layout (`bundles/sdlc`); marketplace renamed `lean-sdlc-tools` → `vimal-ai`.

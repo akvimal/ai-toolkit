@@ -93,7 +93,8 @@ def test_git_hooks(tmp):
     sha = git(repo, "rev-parse", "HEAD").stdout.strip()
     zero = "0" * 40
     hook = repo / ".githooks/pre-push"
-    run = lambda line: subprocess.run([BASH, str(hook), "origin", "x"], input=line, capture_output=True, text=True).returncode  # noqa: E731
+    # Bytes, not text: text mode writes CRLF line endings on Windows, which git never sends.
+    run = lambda line: subprocess.run([BASH, str(hook), "origin", "x"], input=line.encode(), capture_output=True).returncode  # noqa: E731
     check("git: push to existing main blocked", run(f"refs/heads/main {sha} refs/heads/main {sha}\n"), 1)
     check("git: create main on new remote allowed", run(f"refs/heads/main {sha} refs/heads/main {zero}\n"), 0)
     check("git: push feature branch allowed", run(f"refs/heads/feat/2-c {sha} refs/heads/feat/2-c {zero}\n"), 0)
