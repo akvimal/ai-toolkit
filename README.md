@@ -41,12 +41,53 @@ ai-toolkit/
 └── .github/workflows/validate.yml
 ```
 
-Add new bundles the same way, e.g. `stack-java`, `stack-node`, `healthcare`, `docs-pipeline`, `ops` (targets claude + hermes), or `pharmacy-ops`, `personal-automation` (targets hermes only):
+## Domain bundles
+
+Keep the skills, agents and hooks for one domain (SDLC, travel, personal assistant, ...) in **one bundle**. A bundle is one Claude Code plugin and/or one Hermes skill bundle, with its own version and tags.
 
 ```
-python scripts/new_skill.py bundle pharmacy-ops "GST, marketing and back-office procedures for the pharmacy" --targets hermes
-python scripts/new_skill.py skill pharmacy-ops gst-monthly-return "Prepare the monthly GST return workings from sales and purchase exports"
+bundles/<name>/
+├── bundle.yaml          # name, version, description, targets, model_need
+├── skills/              # portable: Claude Code and Hermes
+├── agents/  hooks/      # Claude only, added by hand when needed
+├── evals/               # behaviour checks for the skills
+├── .claude-plugin/      # Claude manifest
+└── hermes/              # Hermes manifest
 ```
+
+**Create one** (examples only):
+```
+python scripts/new_skill.py bundle travel "Trip planning and booking checklists" --targets claude,hermes
+python scripts/new_skill.py skill travel travel-itinerary "Plan a day-by-day itinerary. Use when the user is planning a trip."
+python scripts/sync_shared.py
+```
+Then, for a Hermes target, replace `TODO-first-skill` in `bundles/travel/hermes/travel.yaml` with the skill names, and run `python scripts/validate.py`. A Claude target is added to `.claude-plugin/marketplace.json` for you.
+
+**Skill, agent or hook?**
+
+| You need | Add |
+|---|---|
+| A repeatable procedure in the conversation | A skill |
+| Separate context: broad reading or an independent opinion | An agent |
+| Something that must happen or be blocked every time | A hook, plus a check outside the agent (git hook, CI, branch rules) |
+
+**Where to enable it** (Claude Code, after the marketplace is added - see Install):
+
+| Bundle is | Enable | Command |
+|---|---|---|
+| For certain projects (e.g. `sdlc`) | In each of those projects | `claude plugin install <name>@vimal-ai --scope project` |
+| For all your work (e.g. a personal assistant) | For your user | `claude plugin install <name>@vimal-ai --scope user` |
+| Only meaningful to one application | Not here | Keep it in that repo's `.claude/skills/` |
+
+**Current limits**
+- `install_claude.py` installs **every** Claude bundle at user scope, and `install_hermes.py` connects every Hermes bundle. With more than one domain, use the commands above for Claude instead of the installer.
+- The `evals` workflow runs `sdlc` only.
+- Versions and tags are per bundle, but `stable` is shared: promoting releases whatever is on `main` for all bundles. Keep unfinished work on branches.
+
+**Rules**
+- Skill names are unique across all bundles, so prefix generic ones (`travel-budget`, not `budget`).
+- A bundle's hooks run wherever the bundle is enabled; keep domain rules inside that bundle.
+- This repository is public. No itineraries, contacts, account details or other personal data in any bundle; keep those local or in a private repository.
 
 ## Install
 
