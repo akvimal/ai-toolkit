@@ -4,3 +4,7 @@
 git-hooks/* text eol=lf
 **/.githooks/* text eol=lf
 bundles/*/hooks/* text eol=lf
+
+# SDLC hooks and scripts keep LF endings on Windows.
+.githooks/* text eol=lf
+scripts/*.sh text eol=lf

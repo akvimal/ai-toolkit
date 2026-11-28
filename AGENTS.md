@@ -29,6 +29,43 @@ Instructions for any AI agent (Claude Code, Hermes, ...) or person changing this
 3. `python scripts/validate.py` must pass (CI runs it on every PR).
 4. Conventional Commits on a branch; PR to main.
 
+## Stack and commands
+
+Python 3.10+ (needs `pyyaml`), bash scripts and Markdown. No UI, no application build.
+
+| Task | Command |
+|---|---|
+| Install | `pip install pyyaml` |
+| Validate (lint and tests, same as CI) | `python scripts/validate.py` |
+| Hook tests only | `python tests/test_hooks.py` |
+| Release tests only | `python tests/test_release.py` |
+| Version check against main | `python scripts/check_versions.py` |
+
+## How we work (lean SDLC)
+
+Every change follows the `sdlc` skills. Standards live in `docs/sdlc/`.
+
+- Any development request: run the **route** skill (the `/sdlc` command) unless the user names a specific sdlc skill.
+- No code without a GitHub issue. Branch names: `feat|fix|chore/<issue>-<slug>`. Never commit to `main` (git hooks in `.githooks/` enforce it; run `git config core.hooksPath .githooks` once per clone).
+- Track decides the path: Fast (intake → build → ship → review), Standard (+ discover lite, spec), Full (+ full interview, spec sign-off).
+- Tests first. Test names include the acceptance criterion id (`AC-2 ...`). Bugs start with a failing test.
+- Conventional Commits with the issue number: `feat(scope): summary (#123)`. PR bodies say `Closes #<number>`.
+- Definition of Ready / Done: `docs/sdlc/definition-of-ready-done.md`.
+
+## Working efficiently (tokens, cost, speed)
+
+- One issue per session. State lives in GitHub labels and `docs/`.
+- Read narrowly: search first, then only the needed line ranges.
+- Fetch narrowly: `gh ... --json <only needed fields>`.
+- Run narrowly: targeted tests while building, the full validator once at ship.
+- Write long output to files; reply with a few lines and the path.
+
+## Do not
+
+- Edit `.env*` or credential files.
+- Put secrets or real personal data in files, tests or fixtures: this repo is public.
+- Skip git hooks (`--no-verify`).
+
 ## Releasing
 
 - `main` is for testing, `stable` is what installed agents read. Never commit or push to `stable` by hand.
