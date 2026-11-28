@@ -31,6 +31,22 @@ if $on_main && $is_commit; then
   block "you are on '$branch'. Create a branch first: git switch -c <feat|fix|chore>/<issue>-<slug>"
 fi
 
+# Remove quotes that open and close within one word ("main", HEAD:"main"), since they
+# name the same ref. A lone quote belongs to longer text ("sync with main") and stays,
+# so that text does not read as a ref.
+unquote_words() {
+  local words word q out=""
+  read -r -a words <<< "$1"
+  for word in "${words[@]}"; do
+    for q in '"' "'"; do
+      local found="${word//[^$q]/}"
+      (( ${#found} % 2 == 0 )) && word="${word//$q/}"
+    done
+    out+=" $word"
+  done
+  printf '%s' "$out"
+}
+
 # True if any single push in the command names main/master. Only that push's own
 # arguments count, not the rest of the command (e.g. "&& gh pr create --base main").
 pushes_to_main() {
@@ -42,8 +58,8 @@ pushes_to_main() {
   s="${s//[;&|]/$'\n'}" # one simple command per line
   while IFS= read -r part; do
     [[ $part =~ $re_push ]] || continue
-    part="${part//[\"\']/}"          # "main" and main are the same ref
-    part="${part//refs\/heads\//}"   # so are refs/heads/main and main
+    part="$(unquote_words "$part")"
+    part="${part//refs\/heads\//}"   # refs/heads/main and main are the same ref
     [[ $part =~ $re_main_ref ]] && return 0
   done <<< "$s"
   return 1
