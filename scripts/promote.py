@@ -29,6 +29,11 @@ def out(root: Path, *args) -> str:
     return r.stdout.strip()
 
 
+def released_paths(bundle: str):
+    """Git pathspec for what a bundle's version covers: everything except its eval cases."""
+    return [f"bundles/{bundle}", f":(exclude)bundles/{bundle}/evals"]
+
+
 def ci_passed(root: Path, sha: str):
     """Return (ok, detail) for the validate workflow on this commit of main."""
     cmd = ["gh", "run", "list", "--workflow", "validate.yml", "--branch", "main", "--commit", sha,
@@ -76,7 +81,7 @@ def promote(root: Path = ROOT, execute: bool = False, ci=ci_passed) -> int:
             new_tags.append(tag)
             if not has_changelog_entry(changelog, name, version):
                 problems.append(f"CHANGELOG.md has no '## {name} {version}' entry")
-        elif git(root, "diff", "--quiet", tag, "HEAD", "--", f"bundles/{bdir.name}").returncode:
+        elif git(root, "diff", "--quiet", tag, "HEAD", "--", *released_paths(bdir.name)).returncode:
             problems.append(f"{name} changed since {tag} - bump its version")
 
     stable_ref = f"refs/remotes/origin/{STABLE}"

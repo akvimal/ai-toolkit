@@ -99,6 +99,12 @@ def test_promote(tmp: Path):
     check("promote: second release", run_promote(repo), 0)
     check("promote: stable moved", remote(repo, "refs/heads/stable"), out(repo, "rev-parse", "HEAD"))
 
+    released = out(repo, "rev-parse", "HEAD")
+    write(repo, "bundles/demo/evals/case/prompt.md", "hello")
+    commit(repo, "test: add an eval case")
+    check("AC-3 versions: eval-only change needs no bump", check_versions.check(repo, released), [])
+    check("AC-3 promote: eval-only change is promotable", run_promote(repo), 0)
+
     out(repo, "switch", "-q", "-c", "hotfix")
     write(repo, "hotfix.txt", "x")
     commit(repo, "fix: on stable", push=False)
