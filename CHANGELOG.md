@@ -4,6 +4,10 @@
 
 - Six eval cases for `sdlc` and a manually run `evals` workflow. Eval-only changes need no bundle version bump.
 
+## Toolkit: docs - 2026-11-28
+
+- README: how to organise domain bundles.
+
 ## sdlc 0.2.4 - 2026-11-28
 
 - Fix (#9): the Bash guard no longer treats quoted text that ends in the protected branch name as a ref.
