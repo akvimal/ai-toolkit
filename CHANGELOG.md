@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.2.5 - 2026-11-28
+
+- Fix (#14): clearer descriptions for **idea**, **assess**, **intake** and **route**, so they load on everyday wording.
+
 ## Toolkit: evals - 2026-11-28
 
 - Six eval cases for `sdlc` and a manually run `evals` workflow. Eval-only changes need no bundle version bump.

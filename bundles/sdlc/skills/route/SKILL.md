@@ -1,6 +1,6 @@
 ---
 name: route
-description: Single entry point for the lean SDLC. Works out where a request or issue stands - new idea, new work, backlog clean-up, an issue at some stage, a branch in progress, a PR to review - and runs the right sdlc skill next, without skipping approval gates. Use for any development request in a repo that uses the sdlc plugin when the user has not named a specific sdlc skill, including "what's next", "continue", an issue number or a PR number.
+description: 'Single entry point for the lean SDLC. Works out where a request or issue stands - new idea, new work, backlog clean-up, an issue at some stage, a branch in progress, a PR to review - and runs the right sdlc skill next, without skipping approval gates. Use for any development request in a repo that uses the sdlc plugin when the user has not named a specific sdlc skill, including "what''s next", "continue", an issue number or a PR number. Use before answering any request to change the software. Not for general programming questions.'
 argument-hint: "[request text | #issue | PR number | next | status]"
 metadata:
   hermes:

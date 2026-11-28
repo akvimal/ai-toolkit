@@ -1,6 +1,6 @@
 ---
 name: idea
-description: Capture a thought, idea or plan so it is not lost - park it, discard it with a reason, or hand it to intake to develop now. Use when the user has an idea or a drafted plan they are not ready to build.
+description: 'Record a "maybe later" thought, idea or plan so it is not lost: park it, discard it or develop it now. Use whenever the user mentions something for later, "some day", "what if" or "don''t let me forget", instead of only acknowledging it.'
 metadata:
   hermes:
     category: sdlc

@@ -1,6 +1,6 @@
 ---
 name: intake
-description: Classify a new request (bug, feature, chore, spike), check for duplicates, assess impact, pick the delivery track and mockup need, and create or update the GitHub issue. Use at the start of every new piece of work, or with an issue number to promote a parked issue.
+description: 'Turn a new bug, feature or change request into a classified, prioritised GitHub issue. Use when the user asks to add, fix, change or improve something, even vaguely, and before any code is written.'
 metadata:
   hermes:
     category: sdlc

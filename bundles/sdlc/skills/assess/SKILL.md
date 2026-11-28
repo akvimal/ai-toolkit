@@ -1,6 +1,6 @@
 ---
 name: assess
-description: Assess a request or issue for business impact, user-experience impact, MoSCoW priority, value vs effort, NFR risk and delivery track. Called by intake, idea and groom; also usable alone with an issue number.
+description: 'Rate priority and impact: MoSCoW, severity, security and data risk, effort and delivery track. Use when the user asks how urgent or important a bug, request or issue is, or to assess or prioritise it.'
 metadata:
   hermes:
     category: sdlc
