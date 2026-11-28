@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.2.2 - 2026-11-28
+
+- Fix (#5): the Bash guard checks only a push's own arguments for the protected branch, so commands such as a push followed by a PR command are allowed, and a protected-branch push followed by `;` is now blocked.
+
 ## Toolkit: SDLC setup - 2026-11-28
 
 - This repo now uses the `sdlc` workflow: standards in `docs/sdlc/`, git hooks, issue and PR templates, PR checks, and a quick check that runs the validator.
