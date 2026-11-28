@@ -6,7 +6,7 @@
 
 Checks: JSON/YAML parse, Agent Skills limits, unique skill names, portability lint,
 bundle <-> Claude manifest consistency, Hermes bundle files, shared-copy drift,
-shell syntax, hook behaviour tests, and Hermes name shadowing (warning).
+shell syntax, hook and release behaviour tests, and Hermes name shadowing (warning).
 """
 import json
 import os
@@ -212,10 +212,11 @@ def check_claude_cli():
 
 
 def run_tests():
-    r = subprocess.run([sys.executable, str(ROOT / "tests/test_hooks.py")], capture_output=True, text=True)
-    print(r.stdout.rstrip())
-    if r.returncode:
-        errors.append("hook tests failed (see above)" + ("\n" + r.stderr.rstrip() if r.stderr.strip() else ""))
+    for test in ("test_hooks.py", "test_release.py"):
+        r = subprocess.run([sys.executable, str(ROOT / "tests" / test)], capture_output=True, text=True)
+        print(r.stdout.rstrip())
+        if r.returncode:
+            errors.append(f"{test} failed (see above)" + ("\n" + r.stderr.rstrip() if r.stderr.strip() else ""))
 
 
 if __name__ == "__main__":

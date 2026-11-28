@@ -1,5 +1,14 @@
 # Changelog
 
+## sdlc 0.2.1 - 2026-11-28
+
+- Project settings written by **init** follow the toolkit's `stable` branch.
+
+## Toolkit: release process - 2026-11-28
+
+- Added a `stable` branch for released versions, `scripts/promote.py` to move it and tag bundle versions, and a CI check for version bumps.
+- Installers now read `stable` (Claude: from GitHub; Hermes: from a separate checkout), not the working folder.
+
 ## Toolkit - 2026-11-28
 
 - Fix on Windows: hook test sends LF input to `pre-push`; Claude CLI output is read as UTF-8.

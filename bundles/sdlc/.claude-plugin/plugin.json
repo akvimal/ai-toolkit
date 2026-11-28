@@ -1,6 +1,6 @@
 {
   "name": "sdlc",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Lean AI-assisted SDLC: /sdlc:route picks the next step; also idea, intake, assess, discover, mockup, spec, build, ship, review, groom, and /sdlc:init to set up a repo.",
   "author": {
     "name": "Vimal"

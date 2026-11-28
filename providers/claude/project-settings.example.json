@@ -1,7 +1,7 @@
 {
   "extraKnownMarketplaces": {
     "vimal-ai": {
-      "source": { "source": "github", "repo": "OWNER/ai-toolkit" }
+      "source": { "source": "github", "repo": "akvimal/ai-toolkit", "ref": "stable" }
     }
   },
   "enabledPlugins": {

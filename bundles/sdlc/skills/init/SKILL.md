@@ -55,7 +55,7 @@ List every file you will create or change, then copy after a yes:
 | Claude Code | `.claude/skills/sdlc/SKILL.md` | same | `/sdlc` shortcut; skip if installed personally in `~/.claude/skills/sdlc` |
 | Hermes | nothing per repo | - | Hermes loads the toolkit's skills globally (`scripts/install_hermes.py`). Mention that project-level skills in `.agents/skills/` need `hermes skills trust` |
 
-In `.claude/settings.json`, replace `OWNER/ai-toolkit` with the toolkit's GitHub repo if it has been pushed; if it is used only locally, remove the `extraKnownMarketplaces` block and keep `enabledPlugins`.
+In `.claude/settings.json`, replace `OWNER/ai-toolkit` with the toolkit's GitHub repo if it has been pushed (keep `"ref": "stable"` so the project gets released versions only); if it is used only locally, remove the `extraKnownMarketplaces` block and keep `enabledPlugins`.
 <!-- /agent-specific -->
 
 ## 3. GitHub setup

@@ -1,13 +1,13 @@
 # Hermes Agent adapter
 
-Hermes reads the toolkit's skills straight from `bundles/*/skills/` - nothing is copied or built.
+Hermes reads the toolkit's skills straight from `bundles/*/skills/` - nothing is built. Because it reads from disk, it gets its own checkout of the released `stable` branch, not your working folder.
 
 ```
 python scripts/install_hermes.py          # dry run
-python scripts/install_hermes.py --write  # adds external_dirs + copies skill bundles (backs up config.yaml)
+python scripts/install_hermes.py --write  # clones/updates the stable checkout, sets external_dirs, copies skill bundles
 ```
 
-Run it where Hermes runs (inside WSL if Hermes is in WSL - the script writes the paths it sees, e.g. `/mnt/d/workspace/ai-toolkit/...`).
+Run it where Hermes runs (inside WSL if Hermes is in WSL - the script writes the paths it sees, e.g. `/mnt/d/workspace/ai-toolkit-stable/...`). The checkout defaults to `<repo>-stable` next to this folder; change it with `--dir`.
 
 | Toolkit piece | In Hermes |
 |---|---|
