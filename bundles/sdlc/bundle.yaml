@@ -1,6 +1,6 @@
 # Bundle manifest - the provider-neutral source of truth for this bundle.
 name: sdlc
-version: 0.2.2
+version: 0.2.3
 description: Lean SDLC with a router - intake, discovery interview, mockups, specs with NFRs, test-first build, quality gates, backlog grooming.
 targets: [claude, hermes]
 # strong = needs a capable model (multi-stage reasoning, long instructions); light = fine on small/local models

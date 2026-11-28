@@ -72,6 +72,19 @@ def test_claude_hooks(tmp):
         ("continued line to main blocked", "git push origin \\\n  main", 2),
     ):
         check(f"claude: {label}", claude_hook("guard-bash.sh", cmd(command)), want)
+    # Quoted and fully qualified refs name the same branch (issue #7).
+    for command, want in (
+        ('git push origin "main"', 2),
+        ("git push origin 'master'", 2),
+        ("git push origin refs/heads/main", 2),
+        ("git push origin HEAD:refs/heads/master", 2),
+        ('git push origin "HEAD:main"', 2),
+        ('git push origin +"refs/heads/main"', 2),
+        ('git push origin "feat/main"', 0),
+        ("git push origin refs/heads/feat/main", 0),
+        ('git push origin "feat/1-main-menu"', 0),
+    ):
+        check(f"claude: {command} -> {want}", claude_hook("guard-bash.sh", cmd(command)), want)
     f = lambda p: {"tool_input": {"file_path": p}}  # noqa: E731
     check("claude: edit .env blocked", claude_hook("guard-files.sh", f("/r/.env")), 2)
     check("claude: edit .env.local blocked", claude_hook("guard-files.sh", f("/r/.env.local")), 2)

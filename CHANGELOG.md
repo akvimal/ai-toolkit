@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.2.3 - 2026-11-28
+
+- Fix (#7): the Bash guard also blocks pushes that name the protected branch in quotes or as `refs/heads/...`.
+
 ## sdlc 0.2.2 - 2026-11-28
 
 - Fix (#5): the Bash guard checks only a push's own arguments for the protected branch, so commands such as a push followed by a PR command are allowed, and a protected-branch push followed by `;` is now blocked.
