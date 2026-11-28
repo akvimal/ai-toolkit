@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.2.4 - 2026-11-28
+
+- Fix (#9): the Bash guard no longer treats quoted text that ends in the protected branch name as a ref.
+
 ## sdlc 0.2.3 - 2026-11-28
 
 - Fix (#7): the Bash guard also blocks pushes that name the protected branch in quotes or as `refs/heads/...`.

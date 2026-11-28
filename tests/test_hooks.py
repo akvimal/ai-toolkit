@@ -83,6 +83,15 @@ def test_claude_hooks(tmp):
         ('git push origin "feat/main"', 0),
         ("git push origin refs/heads/feat/main", 0),
         ('git push origin "feat/1-main-menu"', 0),
+        # Quoted text that merely ends in the branch name is not a ref (issue #9).
+        ('git commit -m "docs: never git push origin main"', 0),
+        ("git commit -m 'fix: block git push to \"main\"'", 0),
+        ('gh pr create --title "guard git push to main"', 0),
+        ('gh issue comment 7 --body "Blocked: git push origin refs/heads/main"', 0),
+        ('git push -o "merge_request.description=sync with main" origin feat/1-x', 0),
+        ('git push -u origin HEAD -o "merge_request.title=Merge into master"', 0),
+        ('git push -o "ci.variable=A B" origin "main"', 2),
+        ('git push origin HEAD:"main"', 2),
     ):
         check(f"claude: {command} -> {want}", claude_hook("guard-bash.sh", cmd(command)), want)
     f = lambda p: {"tool_input": {"file_path": p}}  # noqa: E731
