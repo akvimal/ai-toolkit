@@ -41,7 +41,10 @@ pushes_to_main() {
   s="${s//&>/>}"
   s="${s//[;&|]/$'\n'}" # one simple command per line
   while IFS= read -r part; do
-    [[ $part =~ $re_push && $part =~ $re_main_ref ]] && return 0
+    [[ $part =~ $re_push ]] || continue
+    part="${part//[\"\']/}"          # "main" and main are the same ref
+    part="${part//refs\/heads\//}"   # so are refs/heads/main and main
+    [[ $part =~ $re_main_ref ]] && return 0
   done <<< "$s"
   return 1
 }
