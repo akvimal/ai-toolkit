@@ -25,7 +25,7 @@ Instructions for any AI agent (Claude Code, Hermes, ...) or person changing this
 ## Every change
 
 1. Edit, then `python scripts/sync_shared.py`.
-2. Bump `version` in both `bundle.yaml` and `.claude-plugin/plugin.json` of each changed bundle (Claude Code only updates on a version change) and add a `CHANGELOG.md` line.
+2. Bump `version` in both `bundle.yaml` and `.claude-plugin/plugin.json` of each changed bundle (Claude Code only updates on a version change) and add a `CHANGELOG.md` line. Changes only under `bundles/<name>/evals/` need no bump.
 3. `python scripts/validate.py` must pass (CI runs it on every PR).
 4. Conventional Commits on a branch; PR to main.
 
@@ -40,6 +40,7 @@ Python 3.10+ (needs `pyyaml`), bash scripts and Markdown. No UI, no application 
 | Hook tests only | `python tests/test_hooks.py` |
 | Release tests only | `python tests/test_release.py` |
 | Version check against main | `python scripts/check_versions.py` |
+| One eval case (uses model credit) | see README, Evals |
 
 ## How we work (lean SDLC)
 

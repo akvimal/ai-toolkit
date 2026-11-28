@@ -1,0 +1,56 @@
+# Manual run only: every run spends model credit.
+name: evals
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per case, per arm
+        default: "3"
+      max_cost_usd:
+        description: Spending cap (USD)
+        default: "10"
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    name: evals
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      RUNS: ${{ inputs.runs }}
+      MAX_COST_USD: ${{ inputs.max_cost_usd }}
+    steps:
+      - name: Require the API key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -z "$ANTHROPIC_API_KEY" ]; then
+            echo "::error::Add the repository secret ANTHROPIC_API_KEY (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install -g @anthropic-ai/claude-code@2.1.332
+      - name: Run the sdlc evals
+        # threshold 0: low scores are reported, not failed.
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: >
+          claude plugin eval bundles/sdlc
+          --scaffold --trust-plugin --no-publish
+          --runs "$RUNS" --max-cost-usd "$MAX_COST_USD" --threshold 0
+          --model claude-sonnet-5-5 --judge-model claude-haiku-5-5
+          --output-dir eval-results
+      - name: Fail if any run did not really run
+        run: python3 scripts/check_eval_results.py eval-results/aggregate-result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-results
+          path: eval-results
+          if-no-files-found: ignore

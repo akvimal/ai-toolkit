@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fail if a bundle changed without a higher version and a CHANGELOG.md entry. CI runs it on PRs.
+"""Fail if a bundle (its evals/ aside) changed without a higher version and a CHANGELOG.md entry. CI runs it on PRs.
 
   python scripts/check_versions.py [base-ref]    # default: origin/main
 """
@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _common import ROOT, bundles  # noqa: E402
-from promote import git, has_changelog_entry, out  # noqa: E402
+from promote import git, has_changelog_entry, out, released_paths  # noqa: E402
 
 
 def version_key(version: str):
@@ -23,7 +23,7 @@ def check(root: Path = ROOT, base: str = "origin/main") -> list[str]:
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
     for bdir, m in bundles(root):
         path = f"bundles/{bdir.name}"
-        if not git(root, "diff", "--quiet", fork, "HEAD", "--", path).returncode:
+        if not git(root, "diff", "--quiet", fork, "HEAD", "--", *released_paths(bdir.name)).returncode:
             continue
         name, version = m["name"], str(m["version"])
         old = git(root, "show", f"{fork}:{path}/bundle.yaml")

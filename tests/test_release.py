@@ -10,6 +10,7 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+import check_eval_results  # noqa: E402
 import check_versions  # noqa: E402
 import install_claude  # noqa: E402
 import install_hermes  # noqa: E402
@@ -99,6 +100,12 @@ def test_promote(tmp: Path):
     check("promote: second release", run_promote(repo), 0)
     check("promote: stable moved", remote(repo, "refs/heads/stable"), out(repo, "rev-parse", "HEAD"))
 
+    released = out(repo, "rev-parse", "HEAD")
+    write(repo, "bundles/demo/evals/case/prompt.md", "hello")
+    commit(repo, "test: add an eval case")
+    check("AC-3 versions: eval-only change needs no bump", check_versions.check(repo, released), [])
+    check("AC-3 promote: eval-only change is promotable", run_promote(repo), 0)
+
     out(repo, "switch", "-q", "-c", "hotfix")
     write(repo, "hotfix.txt", "x")
     commit(repo, "fix: on stable", push=False)
@@ -126,6 +133,18 @@ def test_installers():
           ([other, new], []))
 
 
+def test_eval_results():
+    def result(error=None, **extra):
+        run = {"score": 0, "error": error}
+        return {"cases": [{"name": "demo", "arms": {"with": [run], "without": [{"score": 1, "error": None}]}}], **extra}
+
+    check("AC-2 evals: clean results pass", check_eval_results.problems(result()), [])
+    check("AC-2 evals: a run error is reported", check_eval_results.problems(result("scaffold failed")),
+          ["demo [with]: scaffold failed"])
+    check("AC-2 evals: a partial run is reported", len(check_eval_results.problems(result(partial=True))), 1)
+    check("AC-2 evals: no cases is reported", len(check_eval_results.problems({"cases": []})), 1)
+
+
 if __name__ == "__main__":
     if not shutil.which("git"):
         print("SKIP release tests: git is required")
@@ -133,6 +152,7 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory() as d:
         test_promote(Path(d))
     test_installers()
+    test_eval_results()
     failed = results.count(False)
     print(f"release tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)

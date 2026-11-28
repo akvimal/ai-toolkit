@@ -90,6 +90,18 @@ python scripts/promote.py --run    # tag <bundle>--v<version> and fast-forward s
 ```
 Then run the installer again on each machine. Never commit to `stable` directly. To roll back, revert on `main`, bump the version and promote again.
 
+## Evals
+
+`validate.py` tests scripts and hooks. Eval cases in `bundles/<name>/evals/` test whether the skills make a model behave correctly. They spend model credit.
+
+One case locally, once with the plugin and once without:
+```
+claude plugin eval bundles/sdlc --case gate-g1-holds --runs 1 --scaffold --trust-plugin --no-publish --max-cost-usd 2
+```
+`--scaffold` runs the case's `fixture.sh` on your machine, so use it only on cases you trust. Results go to `bundles/sdlc/evals/results/` (gitignored).
+
+The whole suite in CI: **Actions → evals → Run workflow**. It needs the repository secret `ANTHROPIC_API_KEY`. Scores are reported and do not block pull requests or promotion.
+
 ## Daily use
 
 | | Claude Code | Hermes |
