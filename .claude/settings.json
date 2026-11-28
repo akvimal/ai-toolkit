@@ -1,0 +1,27 @@
+{
+  "extraKnownMarketplaces": {
+    "vimal-ai": {
+      "source": {
+        "source": "github",
+        "repo": "akvimal/ai-toolkit",
+        "ref": "stable"
+      }
+    }
+  },
+  "enabledPlugins": {
+    "sdlc@vimal-ai": true
+  },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash scripts/quick-check.sh",
+            "timeout": 300
+          }
+        ]
+      }
+    ]
+  }
+}

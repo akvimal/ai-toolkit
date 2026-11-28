@@ -1,5 +1,9 @@
 # Changelog
 
+## Toolkit: SDLC setup - 2026-11-28
+
+- This repo now uses the `sdlc` workflow: standards in `docs/sdlc/`, git hooks, issue and PR templates, PR checks, and a quick check that runs the validator.
+
 ## sdlc 0.2.1 - 2026-11-28
 
 - Project settings written by **init** follow the toolkit's `stable` branch.
