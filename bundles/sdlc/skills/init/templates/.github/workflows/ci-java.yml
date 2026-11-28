@@ -1,0 +1,60 @@
+# CI for Spring Boot (Maven or Gradle). /sdlc:init copies this to .github/workflows/ci.yml.
+# Coverage ratchet: configure the JaCoCo check rule (minimum = today's coverage) so the build
+# fails if coverage drops. Integration tests (Testcontainers) run in the 'full' job.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    name: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: ${{ hashFiles('pom.xml') != '' && 'maven' || 'gradle' }}
+      - name: Unit tests
+        run: |
+          if [ -f mvnw ]; then ./mvnw -B test; else ./gradlew test; fi
+      - name: Secrets scan
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --no-banner --redact
+
+  full:
+    name: full
+    if: github.event_name == 'pull_request'
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: ${{ hashFiles('pom.xml') != '' && 'maven' || 'gradle' }}
+      - name: Verify (integration tests, JaCoCo coverage check, build)
+        run: |
+          if [ -f mvnw ]; then ./mvnw -B verify; else ./gradlew check build; fi
+      - name: Semgrep (default rules + PHI/PII logging rule)
+        run: >
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep
+          semgrep scan --config p/default --config .semgrep --error --metrics=off
+      # Dependency vulnerabilities: enable Dependabot alerts in repo settings.
+      # For a blocking check on PRs, add actions/dependency-review-action
+      # (public repos, or private repos with GitHub Advanced Security).

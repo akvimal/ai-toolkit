@@ -1,0 +1,23 @@
+# What scripts/sync_shared.py keeps in sync. Edit the source, run the script, commit both.
+# validate.py fails if any copy has drifted from its source.
+
+# Whole-file copies: source (repo-relative) -> list of destinations
+files:
+  git-hooks/pre-commit:
+    - bundles/sdlc/skills/init/templates/.githooks/pre-commit
+  git-hooks/commit-msg:
+    - bundles/sdlc/skills/init/templates/.githooks/commit-msg
+  git-hooks/pre-push:
+    - bundles/sdlc/skills/init/templates/.githooks/pre-push
+  shared/snippets/reviewer-brief.md:
+    - bundles/sdlc/skills/review/references/reviewer-brief.md
+  shared/snippets/issue-analyst-brief.md:
+    - bundles/sdlc/skills/groom/references/issue-analyst-brief.md
+
+# Marker blocks: any file under these folders containing
+#   <!-- shared:NAME ... -->
+#   <!-- /shared:NAME -->
+# gets the content of shared/snippets/NAME.md between the markers.
+blocks_in:
+  - bundles
+  - providers

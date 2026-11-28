@@ -1,0 +1,72 @@
+# CI for Node projects (Next.js / NestJS). /sdlc:init copies this to .github/workflows/ci.yml
+# and replaces the npm commands with the project's real ones.
+# Coverage ratchet: set coverageThreshold (Jest) or coverage.thresholds (Vitest) to today's
+# numbers; raise them over time, never lower them. Tests then fail if coverage drops.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fast:
+    name: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint --if-present
+      - name: Typecheck
+        run: npm run typecheck --if-present
+      - name: Unit tests with coverage
+        run: npm test --if-present -- --coverage
+      - name: Secrets scan
+        run: docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:latest detect --source /repo --no-banner --redact
+
+  full:
+    name: full
+    if: github.event_name == 'pull_request'
+    needs: fast
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Integration tests
+        run: npm run test:int --if-present
+      - name: Dependency audit (fails on high or critical)
+        run: npm audit --omit=dev --audit-level=high
+      - name: Semgrep (default rules + PHI/PII logging rule)
+        run: >
+          docker run --rm -v "$PWD:/src" -w /src semgrep/semgrep
+          semgrep scan --config p/default --config .semgrep --error --metrics=off
+      - name: Build
+        run: npm run build --if-present
+      - name: E2E and accessibility (Playwright + axe)
+        run: |
+          if ls playwright.config.* >/dev/null 2>&1; then
+            npx playwright install --with-deps
+            npx playwright test
+          else
+            echo "No Playwright config - skipping E2E."
+          fi

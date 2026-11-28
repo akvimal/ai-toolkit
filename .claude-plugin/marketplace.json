@@ -1,0 +1,16 @@
+{
+  "name": "vimal-ai",
+  "owner": {
+    "name": "Vimal"
+  },
+  "metadata": {
+    "description": "Vimal's AI toolkit: provider-agnostic skills packaged as Claude Code plugins. Generated entries are kept in sync with bundles/*/bundle.yaml by scripts/validate.py."
+  },
+  "plugins": [
+    {
+      "name": "sdlc",
+      "source": "./bundles/sdlc",
+      "description": "Lean SDLC with a router: intake, discovery, mockups, specs with NFRs, test-first build, quality gates, backlog grooming."
+    }
+  ]
+}

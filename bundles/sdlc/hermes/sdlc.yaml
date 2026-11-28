@@ -1,0 +1,10 @@
+# Hermes skill bundle: installed to ~/.hermes/skill-bundles/sdlc.yaml by scripts/install_hermes.py
+# Gives Hermes a single /sdlc command, like the /sdlc shortcut in Claude Code.
+name: sdlc
+description: Lean SDLC router - detects the stage of a request, issue or PR and runs the right step.
+skills:
+  - route
+instruction: |
+  Follow the route skill. When it selects another step (intake, idea, assess, discover,
+  mockup, spec, build, ship, review, groom, init), load that skill by name and follow it fully.
+  Never skip an approval gate.

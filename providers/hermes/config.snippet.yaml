@@ -1,0 +1,9 @@
+# Reference only - scripts/install_hermes.py writes this for you with real paths.
+# Add to ~/.hermes/config.yaml. Paths support ~ and ${VAR}; missing paths are skipped.
+# Precedence in Hermes: project -> local (~/.hermes/skills) -> create_dir -> external_dirs,
+# so a local skill with the same name hides a toolkit skill (validate.py warns about this).
+skills:
+  external_dirs:
+    - ${AI_TOOLKIT}/bundles/sdlc/skills
+    # - ${AI_TOOLKIT}/bundles/pharmacy-ops/skills
+    # - ${AI_TOOLKIT}/bundles/personal-automation/skills

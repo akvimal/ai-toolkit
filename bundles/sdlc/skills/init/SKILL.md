@@ -1,0 +1,104 @@
+---
+name: init
+description: Set up the current repository for the lean SDLC - copies standards, GitHub templates, CI, labels and settings, then extracts the design system and checks NFR gaps. Use once per repo, or to update a repo to the latest templates.
+disable-model-invocation: true
+metadata:
+  hermes:
+    category: sdlc
+    tags: [sdlc, development]
+---
+
+# init - set up this repo
+
+The templates live in the `templates/` folder next to this SKILL.md (this skill's base directory).
+Never overwrite an existing file without showing the diff and getting a yes.
+
+## 1. Inspect the repo
+
+- Confirm it is a git repo with a GitHub remote (`git remote -v`, `gh repo view --json nameWithOwner`).
+  No remote: stop and ask the user to create one (`gh repo create`) before continuing.
+- Detect the stack:
+  - `package.json` with `next` → Next.js; with `@nestjs/core` → NestJS
+  - `pom.xml` / `mvnw` → Spring Boot (Maven); `build.gradle*` / `gradlew` → Spring Boot (Gradle)
+  - Several apps (monorepo) → list them and ask which CI template(s) apply.
+- Read the real build, lint, test and run commands from `package.json` scripts, `pom.xml` or `build.gradle`.
+- Note the current test coverage if a report exists or can be produced quickly.
+
+## 2. Copy templates (show the plan first)
+
+List every file you will create or change, then copy after a yes:
+
+| Template | Destination | Notes |
+|---|---|---|
+**For every agent (provider-neutral):**
+
+| Template | Destination | Notes |
+|---|---|---|
+| `AGENTS.md` | `AGENTS.md` | The single source of project instructions. Fill in the stack and the real commands. If one exists, merge: keep their content, add the SDLC sections |
+| `docs/sdlc/*` | `docs/sdlc/` | Standards the skills read |
+| `.githooks/*` | `.githooks/` | Git hooks: no commits/pushes on main, no secret files, Conventional Commits. Then run `git config core.hooksPath .githooks` |
+| - | `.gitattributes` | Append `.githooks/* text eol=lf` and `scripts/*.sh text eol=lf` so hooks keep LF endings on Windows |
+| `.github/ISSUE_TEMPLATE/*` | same | Bug, feature, chore, idea forms |
+| `.github/pull_request_template.md` | same | |
+| `.github/workflows/ci-node.yml` or `ci-java.yml` | `.github/workflows/ci.yml` | Pick by stack; replace command placeholders with the real ones |
+| `.github/workflows/pr-checks.yml` | same | Issue link + mockup approval checks |
+| `.semgrep/phi-logging.yml` | same | PHI/PII logging rule |
+| `scripts/setup-labels.sh`, `scripts/quick-check.sh` | `scripts/` | Make executable |
+
+<!-- agent-specific -->
+**Per agent the team uses (ask which: Claude Code, Hermes, or both):**
+
+| Agent | Template | Destination | Notes |
+|---|---|---|---|
+| Claude Code | `CLAUDE.md` | `CLAUDE.md` | Imports `AGENTS.md` and adds Claude-only notes. If one exists, move its project content into `AGENTS.md` and keep the import |
+| Claude Code | `.claude/settings.json` | same | Enables the plugin and the quick-check Stop hook. Merge with existing settings; never drop their keys |
+| Claude Code | `.claude/skills/sdlc/SKILL.md` | same | `/sdlc` shortcut; skip if installed personally in `~/.claude/skills/sdlc` |
+| Hermes | nothing per repo | - | Hermes loads the toolkit's skills globally (`scripts/install_hermes.py`). Mention that project-level skills in `.agents/skills/` need `hermes skills trust` |
+
+In `.claude/settings.json`, replace `OWNER/ai-toolkit` with the toolkit's GitHub repo if it has been pushed; if it is used only locally, remove the `extraKnownMarketplaces` block and keep `enabledPlugins`.
+<!-- /agent-specific -->
+
+## 3. GitHub setup
+
+1. Run `bash scripts/setup-labels.sh` (creates or updates all labels).
+2. Show the branch-protection command and ask before running it (it changes repo settings):
+   ```
+   gh api -X PUT repos/{owner}/{repo}/branches/main/protection \
+     -H "Accept: application/vnd.github+json" \
+     -f required_status_checks[strict]=true \
+     -f required_status_checks[contexts][]=fast \
+     -f required_status_checks[contexts][]=full \
+     -f required_status_checks[contexts][]=pr-checks \
+     -F enforce_admins=false \
+     -F required_pull_request_reviews[required_approving_review_count]=0 \
+     -F restrictions=null
+   ```
+   Set the approving review count to 1 if the team requires human review. Branch protection on private repos needs a paid GitHub plan; if the API refuses, say so and continue.
+3. Suggest enabling Dependabot alerts and CodeQL default setup in the repo's Security settings (no files needed).
+
+## 4. Extract the design system (UI repos only)
+
+Read the theme / Tailwind config, global styles, shared component folder (e.g. `components/ui`) and 2-3 representative pages.
+Fill `docs/sdlc/design-system.md`: colour and spacing tokens, typography, the component inventory with file paths, page layouts, form, table, empty/loading/error patterns, and wording conventions. Only record what exists in the code.
+
+## 5. NFR gap check
+
+Compare the code against `docs/sdlc/nfr-baseline.md` at a high level (authorization middleware, logging of sensitive fields, timeouts on HTTP clients, migrations tool, health endpoint, a11y tests, coverage). Report gaps as a short table and offer to file each as a `chore` issue via **intake** (do not file without a yes).
+
+## Efficiency
+
+Init is the most read-heavy skill. Hand steps 4 and 5 each to a sub-agent (delegated task with its own context, if your agent supports one) ("extract tokens, components and page patterns into this template", "check these NFR items, return a gap table") so the codebase scan stays out of this session. Copy templates with `cp`, not by reading and rewriting them; edit only the placeholders.
+
+## 6. Finish
+
+Commit on a branch `chore/sdlc-setup`, open a PR, and tell the user the next step: run **groom** for the first backlog pass.
+
+## Agent notes
+
+<!-- shared:agent-notes - generated from shared/snippets/agent-notes.md; edit the snippet, not this block -->
+- **Skill names in bold** (e.g. **build**) are sibling skills in the `sdlc` bundle. Claude Code: `/sdlc:<name>` (the `/sdlc` shortcut runs **route**). Hermes: `/<name>`, or `/sdlc` (bundle) to start from **route**.
+- **Fresh session**: Claude Code `/clear` (or `/compact` to continue); Hermes `/new` (or `/compress`).
+- **Sub-agents**: Claude Code uses the plugin's agents (`code-reviewer`, `issue-analyst`) or the Explore agent for searches; Hermes delegates a task with the brief from this skill's `references/` folder. Without sub-agents, do the work in-session following the same brief.
+- **Model**: steps marked strong in `bundle.yaml` need a capable model; on a small local model, prefer the Fast track.
+<!-- /shared:agent-notes -->
+- Hermes needs nothing per repo: its skills load globally from the toolkit via `external_dirs`.

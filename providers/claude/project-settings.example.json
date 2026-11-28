@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "vimal-ai": {
+      "source": { "source": "github", "repo": "OWNER/ai-toolkit" }
+    }
+  },
+  "enabledPlugins": {
+    "sdlc@vimal-ai": true
+  }
+}

@@ -1,0 +1,88 @@
+# ai-toolkit
+
+One repo for all AI skills, agents and plugins - written once, used by Claude Code and Hermes Agent (and any other agent that reads the Agent Skills format).
+
+## How it stays provider-agnostic
+
+| Layer | Portable? | Lives in |
+|---|---|---|
+| Skills (SKILL.md + references/scripts/templates) | Yes - Agent Skills standard | `bundles/<b>/skills/` - the only copy |
+| MCP servers | Yes - open standard | `mcp/` |
+| Safety guards | Yes - git runs them, not the agent | `git-hooks/` |
+| Project instructions | Yes | `AGENTS.md` per project (Claude imports it from `CLAUDE.md`) |
+| Subagents | No | Claude: `bundles/<b>/agents/`; briefs shared via `shared/snippets/` |
+| In-session hooks | No | Claude: `bundles/<b>/hooks/` (early feedback; git hooks are the real guard) |
+| Plugin / bundle manifests | No | Claude: `.claude-plugin/`; Hermes: `bundles/<b>/hermes/` |
+
+## Layout
+
+```
+ai-toolkit/
+├── AGENTS.md  CLAUDE.md               # how to work on this repo (CLAUDE.md imports AGENTS.md)
+├── .claude-plugin/marketplace.json    # Claude: marketplace "vimal-ai" → ./bundles/*
+├── bundles/
+│   └── sdlc/
+│       ├── bundle.yaml                # neutral manifest: name, version, targets, model_need
+│       ├── skills/                    # PORTABLE - read by Claude and Hermes
+│       │   ├── route/ idea/ intake/ assess/ discover/ mockup/ spec/
+│       │   ├── build/ ship/ review/ groom/
+│       │   └── init/templates/        # per-project files (AGENTS.md, CLAUDE.md, .githooks, CI, docs/sdlc)
+│       ├── .claude-plugin/plugin.json # Claude adapter
+│       ├── agents/  hooks/            # Claude adapter
+│       └── hermes/sdlc.yaml           # Hermes adapter → /sdlc
+├── providers/
+│   ├── claude/                        # personal /sdlc shortcut, project settings example
+│   └── hermes/                        # config snippet, notes
+├── git-hooks/                         # pre-commit, commit-msg, pre-push (any agent, any person)
+├── shared/                            # snippets + sync.yaml → copied into bundles
+├── mcp/                               # shared MCP server definitions
+├── scripts/                           # install_claude.py, install_hermes.py, new_skill.py, sync_shared.py, validate.py
+├── tests/test_hooks.py
+└── .github/workflows/validate.yml
+```
+
+Add new bundles the same way, e.g. `stack-java`, `stack-node`, `healthcare`, `docs-pipeline`, `ops` (targets claude + hermes), or `pharmacy-ops`, `personal-automation` (targets hermes only):
+
+```
+python scripts/new_skill.py bundle pharmacy-ops "GST, marketing and back-office procedures for the pharmacy" --targets hermes
+python scripts/new_skill.py skill pharmacy-ops gst-monthly-return "Prepare the monthly GST return workings from sales and purchase exports"
+```
+
+## Install
+
+Prerequisites: Python 3.10+ with `pip install pyyaml`, git, GitHub CLI (`gh auth login`), bash (Windows: Git for Windows).
+
+**Claude Code** (every project on this machine):
+```
+python scripts/install_claude.py         # dry run
+python scripts/install_claude.py --run
+```
+Then `/reload-plugins`. If the earlier toolkit is installed: `/plugin marketplace remove lean-sdlc-tools`.
+Once this repo is on GitHub, teammates can install in one step: `/plugin install sdlc --marketplace <owner>/ai-toolkit`.
+
+**Hermes** (run where Hermes runs - inside WSL if that's where it is):
+```
+python scripts/install_hermes.py         # dry run
+python scripts/install_hermes.py --write
+```
+Then start a new Hermes session: `/bundles`, `/sdlc`.
+
+**Each project:** open it in either agent and run the sdlc **init** skill (`/sdlc:init` in Claude, `/init` in Hermes). It writes `AGENTS.md`, `docs/sdlc/`, `.githooks/`, CI and templates, plus `CLAUDE.md` and `.claude/` if the team uses Claude Code.
+
+## Daily use
+
+| | Claude Code | Hermes |
+|---|---|---|
+| Anything | `/sdlc <request \| #issue \| PR>` | `/sdlc <request \| #issue \| PR>` |
+| A specific step | `/sdlc:groom` | `/groom` |
+| Fresh session between steps | `/clear` | `/new` |
+
+## Changing the toolkit
+
+See `AGENTS.md`. In short: edit → `python scripts/sync_shared.py` → bump the bundle version (both manifests) → `python scripts/validate.py` → PR.
+
+`validate.py` checks: JSON/YAML, Agent Skills limits (name ≤ 64, description ≤ 1024), unique skill names across bundles, agent-specific wording in shared skill bodies, manifest/version consistency, Hermes bundle references, shared-copy drift, shell syntax, 23 hook behaviour tests, and (warning) Hermes local skills that would shadow toolkit skills.
+
+## Cost and performance
+
+Every skill has an Efficiency section. Bundles declare `model_need` - use a capable model for `strong` bundles such as sdlc, and keep small local models for `light` bundles. Start a fresh session between steps; all state is in GitHub and `docs/`.

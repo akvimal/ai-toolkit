@@ -1,0 +1,6 @@
+# Shell scripts and git hooks must keep LF line endings or bash fails on Windows checkouts.
+*.sh text eol=lf
+*.py text eol=lf
+git-hooks/* text eol=lf
+**/.githooks/* text eol=lf
+bundles/*/hooks/* text eol=lf

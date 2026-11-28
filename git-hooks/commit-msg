@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Provider-agnostic guard: Conventional Commits, e.g. "feat(claims): add expiry check (#123)".
+msg="$(head -n 1 "$1")"
+
+case "$msg" in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *|amend!\ *) exit 0 ;;
+esac
+
+re='^(feat|fix|chore|docs|refactor|test|perf|build|ci|revert|style)(\([a-zA-Z0-9._/-]+\))?!?: .+'
+if ! [[ $msg =~ $re ]]; then
+  echo "commit-msg: use Conventional Commits - <type>(<scope>): <summary> (#<issue>)" >&2
+  echo "  types: feat fix chore docs refactor test perf build ci revert style" >&2
+  echo "  got:   $msg" >&2
+  exit 1
+fi
+exit 0

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Provider-agnostic guard: applies to every AI agent and every person.
+# 1. No commits on main/master (except a brand-new repo's first commit).
+# 2. No secret or credential files staged.
+# 3. Secret scan of staged changes if gitleaks is installed.
+# Emergency override for a human: ALLOW_MAIN_COMMIT=1 git commit ...
+
+branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null)"
+if git rev-parse --verify -q HEAD >/dev/null; then
+  case "$branch" in
+    main|master)
+      if [ "${ALLOW_MAIN_COMMIT:-0}" != "1" ]; then
+        echo "pre-commit: commits on '$branch' are not allowed. Create a branch: git switch -c <feat|fix|chore>/<issue>-<slug>" >&2
+        exit 1
+      fi ;;
+  esac
+fi
+
+secret_re='(^|/)(\.env(\.[^/]+)?|[^/]+\.(pem|key|p12|pfx|jks|keystore)|id_rsa[^/]*|id_ed25519[^/]*|credentials\.json|service-account[^/]*\.json)$'
+allowed_re='(^|/)\.env\.(example|sample|template)$'
+bad="$(git diff --cached --name-only --diff-filter=ACMR | grep -E "$secret_re" | grep -vE "$allowed_re")"
+if [ -n "$bad" ]; then
+  echo "pre-commit: these staged files may contain secrets - unstage them (git restore --staged <file>):" >&2
+  echo "$bad" | sed 's/^/  /' >&2
+  exit 1
+fi
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --no-banner --redact >/dev/null 2>&1 || {
+    echo "pre-commit: gitleaks found a possible secret in the staged changes. Run: gitleaks protect --staged -v" >&2
+    exit 1
+  }
+fi
+
+exit 0
