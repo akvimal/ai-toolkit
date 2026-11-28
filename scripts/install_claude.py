@@ -27,7 +27,7 @@ def run(cmd, execute):
     print("$ " + " ".join(cmd))
     if not execute:
         return 0, ""
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run(cmd, capture_output=True, encoding="utf-8", errors="replace")
     out = (r.stdout + r.stderr).strip()
     if out:
         print("  " + out.replace("\n", "\n  "))

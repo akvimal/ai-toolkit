@@ -202,7 +202,8 @@ def check_claude_cli():
     targets = [ROOT] + [d for d, m in bundles() if "claude" in (m.get("targets") or [])]
     for t in targets:
         try:
-            r = subprocess.run([claude, "plugin", "validate", str(t)], capture_output=True, text=True, timeout=120)
+            r = subprocess.run([claude, "plugin", "validate", str(t)], capture_output=True, encoding="utf-8",
+                               errors="replace", timeout=120)
         except subprocess.TimeoutExpired:
             warnings.append(f"claude plugin validate {rel(t) if t != ROOT else '.'}: timed out")
             continue
