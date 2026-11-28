@@ -31,8 +31,23 @@ if $on_main && $is_commit; then
   block "you are on '$branch'. Create a branch first: git switch -c <feat|fix|chore>/<issue>-<slug>"
 fi
 
+# True if any single push in the command names main/master. Only that push's own
+# arguments count, not the rest of the command (e.g. "&& gh pr create --base main").
+pushes_to_main() {
+  local s="$cmd" part
+  s="${s//$'\r'/}"
+  s="${s//$'\\\n'/ }"   # join continued lines
+  s="${s//>&/>}"        # the & in 2>&1 or &>file does not end a command
+  s="${s//&>/>}"
+  s="${s//[;&|]/$'\n'}" # one simple command per line
+  while IFS= read -r part; do
+    [[ $part =~ $re_push && $part =~ $re_main_ref ]] && return 0
+  done <<< "$s"
+  return 1
+}
+
 if $is_push; then
-  if [[ $cmd =~ $re_main_ref ]]; then
+  if pushes_to_main; then
     block "pushing to main is not allowed. Push your branch and open a PR (/sdlc:ship)."
   fi
   if $on_main; then

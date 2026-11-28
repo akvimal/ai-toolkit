@@ -59,6 +59,19 @@ def test_claude_hooks(tmp):
     check("claude: push HEAD:main blocked", claude_hook("guard-bash.sh", cmd("git push origin HEAD:main")), 2)
     check("claude: --no-verify blocked", claude_hook("guard-bash.sh", cmd("git commit --no-verify -m x")), 2)
     check("claude: branch named *main* allowed", claude_hook("guard-bash.sh", cmd("git push origin feat/1-main-menu")), 0)
+    # Only the push's own arguments decide whether it targets main (issue #5).
+    for label, command, want in (
+        ("push then PR with --base main allowed", "git push -u origin HEAD && gh pr create --base main", 0),
+        ("main on another line allowed", "git push -u origin HEAD\ngh pr create --base main", 0),
+        ("main before the push allowed", "git log main..HEAD; git push -u origin HEAD", 0),
+        ("main after a pipe allowed", "git push -u origin HEAD 2>&1 | grep main ", 0),
+        ("chained push to main blocked", "git status && git push origin main", 2),
+        ("push to main then more blocked", "git push origin main && echo done", 2),
+        ("push to main with ; blocked", "git push origin main; echo done", 2),
+        ("redirect before main blocked", "git push 2>&1 origin main", 2),
+        ("continued line to main blocked", "git push origin \\\n  main", 2),
+    ):
+        check(f"claude: {label}", claude_hook("guard-bash.sh", cmd(command)), want)
     f = lambda p: {"tool_input": {"file_path": p}}  # noqa: E731
     check("claude: edit .env blocked", claude_hook("guard-files.sh", f("/r/.env")), 2)
     check("claude: edit .env.local blocked", claude_hook("guard-files.sh", f("/r/.env.local")), 2)
