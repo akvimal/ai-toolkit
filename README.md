@@ -36,8 +36,8 @@ ai-toolkit/
 ├── git-hooks/                         # pre-commit, commit-msg, pre-push (any agent, any person)
 ├── shared/                            # snippets + sync.yaml → copied into bundles
 ├── mcp/                               # shared MCP server definitions
-├── scripts/                           # install_claude.py, install_hermes.py, new_skill.py, sync_shared.py, validate.py
-├── tests/test_hooks.py
+├── scripts/                           # install_*.py, promote.py, check_versions.py, new_skill.py, sync_shared.py, validate.py
+├── tests/                             # test_hooks.py, test_release.py
 └── .github/workflows/validate.yml
 ```
 
@@ -52,22 +52,43 @@ python scripts/new_skill.py skill pharmacy-ops gst-monthly-return "Prepare the m
 
 Prerequisites: Python 3.10+ with `pip install pyyaml`, git, GitHub CLI (`gh auth login`), bash (Windows: Git for Windows).
 
+Installers read the **released** toolkit (the `stable` branch), never the folder you are editing. Nothing can be installed until the first promotion (see Release).
+
 **Claude Code** (every project on this machine):
 ```
 python scripts/install_claude.py         # dry run
-python scripts/install_claude.py --run
+python scripts/install_claude.py --run   # install, or update to the latest release
 ```
 Then `/reload-plugins`. If the earlier toolkit is installed: `/plugin marketplace remove lean-sdlc-tools`.
-Once this repo is on GitHub, teammates can install in one step: `/plugin install sdlc --marketplace <owner>/ai-toolkit`.
+Without a checkout (no `/sdlc` shortcut):
+```
+claude plugin marketplace add akvimal/ai-toolkit#stable
+claude plugin install sdlc@vimal-ai
+```
 
 **Hermes** (run where Hermes runs - inside WSL if that's where it is):
 ```
 python scripts/install_hermes.py         # dry run
-python scripts/install_hermes.py --write
+python scripts/install_hermes.py --write # clone or update ../ai-toolkit-stable, then connect Hermes
 ```
 Then start a new Hermes session: `/bundles`, `/sdlc`.
 
 **Each project:** open it in either agent and run the sdlc **init** skill (`/sdlc:init` in Claude, `/init` in Hermes). It writes `AGENTS.md`, `docs/sdlc/`, `.githooks/`, CI and templates, plus `CLAUDE.md` and `.claude/` if the team uses Claude Code.
+
+## Release
+
+| Stage | What runs | How it moves on |
+|---|---|---|
+| Develop | A feature branch, loaded for one session: `claude --plugin-dir <repo>/bundles/sdlc` | PR passes CI and merges to `main` |
+| Test | `main`, loaded the same way inside a sample project | You decide it is ready |
+| Use | `stable`, installed as above | Only `scripts/promote.py` moves it |
+
+Promote a tested `main`:
+```
+python scripts/promote.py          # dry run: checks, new tags, what stable moves to
+python scripts/promote.py --run    # tag <bundle>--v<version> and fast-forward stable
+```
+Then run the installer again on each machine. Never commit to `stable` directly. To roll back, revert on `main`, bump the version and promote again.
 
 ## Daily use
 
@@ -79,9 +100,9 @@ Then start a new Hermes session: `/bundles`, `/sdlc`.
 
 ## Changing the toolkit
 
-See `AGENTS.md`. In short: edit → `python scripts/sync_shared.py` → bump the bundle version (both manifests) → `python scripts/validate.py` → PR.
+See `AGENTS.md`. In short: edit → `python scripts/sync_shared.py` → bump the bundle version (both manifests) → `python scripts/validate.py` → PR → test `main` → promote.
 
-`validate.py` checks: JSON/YAML, Agent Skills limits (name ≤ 64, description ≤ 1024), unique skill names across bundles, agent-specific wording in shared skill bodies, manifest/version consistency, Hermes bundle references, shared-copy drift, shell syntax, 23 hook behaviour tests, and (warning) Hermes local skills that would shadow toolkit skills.
+`validate.py` checks: JSON/YAML, Agent Skills limits (name ≤ 64, description ≤ 1024), unique skill names across bundles, agent-specific wording in shared skill bodies, manifest/version consistency, Hermes bundle references, shared-copy drift, shell syntax, hook and release behaviour tests, and (warning) Hermes local skills that would shadow toolkit skills.
 
 ## Cost and performance
 

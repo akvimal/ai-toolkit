@@ -3,7 +3,8 @@
     "vimal-ai": {
       "source": {
         "source": "github",
-        "repo": "OWNER/ai-toolkit"
+        "repo": "OWNER/ai-toolkit",
+        "ref": "stable"
       }
     }
   },

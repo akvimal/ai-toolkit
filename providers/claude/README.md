@@ -2,18 +2,22 @@
 
 Each bundle folder that has `.claude-plugin/plugin.json` is a Claude Code plugin; the root `.claude-plugin/marketplace.json` lists them as the `vimal-ai` marketplace.
 
+Install the released version (`stable` branch):
+
 ```
 python scripts/install_claude.py        # dry run
-python scripts/install_claude.py --run  # marketplace add/update, install plugins, copy personal skills
+python scripts/install_claude.py --run  # add or update the marketplace, install/update plugins, copy personal skills
 ```
 
 Or inside Claude Code:
 
 ```
-/plugin marketplace add D:/workspace/ai-toolkit
+/plugin marketplace add akvimal/ai-toolkit#stable
 /plugin install sdlc@vimal-ai
 /reload-plugins
 ```
+
+To try unreleased work, load a bundle for one session without installing: `claude --plugin-dir <repo>/bundles/sdlc`.
 
 | Folder | Purpose |
 |---|---|

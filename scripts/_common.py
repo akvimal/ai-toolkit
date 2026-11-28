@@ -2,6 +2,9 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Released toolkit: installed agents read this branch of this repo, never a working copy.
+REPO = "akvimal/ai-toolkit"
+STABLE = "stable"
 
 
 def load_yaml(path: Path):
@@ -23,9 +26,9 @@ def split_frontmatter(text: str):
     return text[3:end].strip("\n"), text[end + 4:]
 
 
-def bundles():
+def bundles(root: Path = ROOT):
     """Yield (bundle_dir, manifest dict) for every bundle with a bundle.yaml."""
-    for manifest in sorted((ROOT / "bundles").glob("*/bundle.yaml")):
+    for manifest in sorted((root / "bundles").glob("*/bundle.yaml")):
         yield manifest.parent, load_yaml(manifest)
 
 

@@ -28,3 +28,9 @@ Instructions for any AI agent (Claude Code, Hermes, ...) or person changing this
 2. Bump `version` in both `bundle.yaml` and `.claude-plugin/plugin.json` of each changed bundle (Claude Code only updates on a version change) and add a `CHANGELOG.md` line.
 3. `python scripts/validate.py` must pass (CI runs it on every PR).
 4. Conventional Commits on a branch; PR to main.
+
+## Releasing
+
+- `main` is for testing, `stable` is what installed agents read. Never commit or push to `stable` by hand.
+- Do not install the toolkit from a working folder. To try unreleased work, load a bundle for one session (Claude: `claude --plugin-dir bundles/<name>`).
+- `python scripts/promote.py` is a dry run. Run it with `--run` only when a person asks for a release.
