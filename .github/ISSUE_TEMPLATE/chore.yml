@@ -9,6 +9,7 @@ body:
       description: Which bundle is this about? Whoever triages adds the matching bundle/<name> label.
       options:
         - sdlc
+        - career
         - none (repo-wide)
   - type: textarea
     id: what
