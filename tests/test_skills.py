@@ -148,10 +148,44 @@ def test_ready_and_review_gates():
           "solo is the default", "may require more")
 
 
+def test_return_to_spec():
+    """Issue #26."""
+    build = read("build/SKILL.md")
+    steps = section(build, "Return to spec")
+    ready = section(build, "0.")
+    review = section(read("review/SKILL.md"), "Output")
+    spec = section(read("spec/SKILL.md"), "Returned issues")
+    route = section(read("route/SKILL.md"), "2.")
+    brief = (SKILLS.parents[2] / "shared/snippets/reviewer-brief.md").read_text(encoding="utf-8")
+    template = read("init/templates/docs/sdlc/definition-of-ready-done.md")
+    own = (SKILLS.parents[2] / "docs/sdlc/definition-of-ready-done.md").read_text(encoding="utf-8")
+
+    check("#26 AC-1 build stops, comments and returns the issue", steps,
+          "wrong, missing or untestable", "stop", "gh issue comment", "returned to spec:",
+          "--add-label status/analysis", "--remove-label")
+    check("#26 AC-1 build never edits an AC itself", steps, "never change an ac")
+    check("#26 AC-1 build refuses a returned issue, even with an open PR", ready,
+          "`status/analysis`", "requested-changes review", "**spec**")
+    check("#26 AC-1 review returns the issue", review,
+          "wrong, missing or untestable", "return to spec", "../build/skill.md", "`verdict: request changes`")
+    check("#26 AC-1 reviewer brief reports bad ACs", brief, "wrong, missing or untestable")
+    check("#26 AC-2 spec notes the change", spec, "`## changes`", "old", "new", "reason", "accepted by")
+    check("#26 AC-2 spec needs sign-off again on Full", spec, "full", "sign off again", "before setting `status/ready`")
+    check("#26 AC-2 spec updates the issue on the Fast track", spec, "fast track", "no spec file", "issue")
+    check("#26 AC-2 solo is the default, a project may name who accepts", spec,
+          "solo is the default", "may name who accepts")
+    check("#26 AC-3 route sends a returned issue to spec", route,
+          "`status/analysis` and `docs/specs/<n>.md` exists", "never **build**")
+    check("#26 AC-3 route sends a returned Fast issue to spec", route, "`status/analysis`, fast track, no mockup approval pending")
+    for name, text in (("template", template), ("repo", own)):
+        check(f"#26 AC-1 {name} documents the way back", text, "back to `status/analysis`")
+
+
 if __name__ == "__main__":
     test_design_system()
     test_design_system_followups()
     test_ready_and_review_gates()
+    test_return_to_spec()
     failed = results.count(False)
     print(f"skill tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)

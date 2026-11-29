@@ -13,6 +13,7 @@ metadata:
 
 Read `gh issue view <n>` and `docs/sdlc/definition-of-ready-done.md`.
 - No issue number → stop; run **intake** first.
+- An issue labelled `status/analysis` that has a spec, a branch or a `Returned to spec:` comment → stop; run **spec**. This holds even with an open PR or a requested-changes review.
 - Standard or Full issue that has not reached `status/ready` → stop; finish **spec** (a Full issue gets `status/ready` only after spec sign-off, gate G3). An issue already `status/in-progress`, or returned from review (its latest review requests changes, as a review state or a `Verdict: request changes` line), can continue.
 - On the Fast track there is no spec file: the issue's expected behaviour is AC-1 (further ones AC-2 ...), read from a bug's expected result, a chore's "Done when" or a feature's acceptance criteria. None stated → stop; run **intake**.
 - Standard/Full without `docs/specs/<n>.md` or numbered ACs → stop; run **spec**.
@@ -43,6 +44,17 @@ List the files to change, the tests to write (one or more per AC, named with the
 2. Find the root cause (not just the symptom); state it in one sentence.
 3. Fix with the smallest change; the test now passes. Keep it as a regression test.
 4. Search for the same faulty pattern elsewhere and mention any hits.
+
+## Return to spec
+
+When an acceptance criterion turns out to be wrong, missing or untestable, stop coding the affected part. Never change an AC yourself, and never build one you know is wrong.
+
+1. Commit finished work on the branch, so nothing is lost.
+2. Comment the reason on the issue: `gh issue comment <n> --body "Returned to spec: AC-<k> is <wrong|missing|untestable> - <what was found> - <suggested wording>"`.
+3. Move it back: `gh issue edit <n> --add-label status/analysis --remove-label <its current status label>`.
+4. Tell the user, point to **spec** for `<n>`, and stop.
+
+An unclear detail that does not change any AC is a question for the user, not a return.
 
 ## 4. Commit
 

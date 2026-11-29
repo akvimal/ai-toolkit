@@ -31,6 +31,8 @@ Check who you are first: compare `gh pr view <pr> --json author -q .author.login
 - **Your own PR** (same login): `gh pr review <pr> --comment --body-file <file>`. Do not attempt `--approve` or `--request-changes`; GitHub rejects both. The comment records the G4 verdict and the merge decision stays with the person.
 - **Someone else's PR**: `--approve` when nothing blocks, otherwise `--request-changes`.
 
+**A bad AC.** If an acceptance criterion is wrong, missing or untestable, the verdict is `Verdict: request changes`, even when the code matches it. After posting the review, follow steps 2-4 of "Return to spec" in **build** (if that skill cannot be invoked, read `../build/SKILL.md`). The next step is then **spec**, not **build**.
+
 Solo is the default: the recorded verdict plus the person's merge is gate G4. A project may require more (such as a second person's approval) in `docs/sdlc/definition-of-ready-done.md` or branch protection; follow that, never less.
 
 After merge, the issue closes automatically via `Closes #n`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.2.10 - 2026-11-29
+
+- #26: **build** and **review** return an issue to `status/analysis` when an acceptance criterion is wrong, missing or untestable; **spec** records the change and gets it accepted (Full: signed off again); **route** sends it to **spec**. Projects set up earlier keep their copy of `definition-of-ready-done.md`.
+
 ## sdlc 0.2.9 - 2026-11-29
 
 - Fix (#24): **build** refuses a Standard or Full issue that has not reached `status/ready`; Fast-track ACs come from the issue; **review** records its verdict as a comment on your own PR. Projects set up earlier keep their copy of `definition-of-ready-done.md`.

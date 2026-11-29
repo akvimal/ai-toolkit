@@ -27,4 +27,5 @@ Standard and Full track, all of:
 ## Status labels
 
 `status/idea` → `status/parked` → `status/analysis` → `status/design` → `status/ready` → `status/in-progress` → `status/in-review` → closed.
+An issue goes back to `status/analysis` when **build** or **review** finds an AC wrong, missing or untestable; the change is recorded and accepted before `status/ready`.
 `status/blocked` at any point. Close reasons: completed, not planned (with reason), duplicate (link the original).
