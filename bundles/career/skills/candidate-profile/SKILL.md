@@ -16,7 +16,7 @@ metadata:
 
 ## Procedure
 
-1. **Start from documents if offered.** A resume (PDF/DOCX) or a LinkedIn profile export: extract first, then ask only about gaps.
+1. **Start from documents if offered.** A resume (PDF/DOCX) or a LinkedIn profile export: extract first, then ask only about gaps. Keep total career tenure distinct from years in the target specialty; do not infer production status, measurable outcomes, or skill depth from broad resume claims.
 2. **Interview, one question per turn**, choosing the highest-value unknown next:
    1. Target roles and level.
    2. Core skills grouped as languages/frameworks, cloud/platform, data/AI, domain, leadership; which are strong, working or rusty.
@@ -34,6 +34,8 @@ metadata:
 ## Pitfalls
 
 - Do not assume skills from a job title; ask.
+- Treat the user's explicit current availability and preferences as more current than generic resume boilerplate; preserve both when the resume and user statement differ.
+- Do not infer engagement type from hours alone: if “40 hours” could mean full-time employment or a fixed-hour contract, ask whether to search one or both because hours do not define classification.
 - Compensation and rates are optional; never press for them.
 
 ## Verification

@@ -1,6 +1,6 @@
 {
   "name": "career",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Job and freelance search: /career:job-scout runs the flow; also candidate-profile, job-market-scan, freelance-scan, skill-demand-analysis, job-search-strategy.",
   "author": {
     "name": "Vimal"

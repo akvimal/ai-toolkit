@@ -1,5 +1,9 @@
 # Changelog
 
+## career 0.2.1 - 2026-11-29
+
+- #37: scans wait for a confirmed profile, verify listings and drop closed roles, record work terms and unknowns, and keep posted budgets apart from actual rates.
+
 ## sdlc 0.2.10 - 2026-11-29
 
 - #26: **build** and **review** return an issue to `status/analysis` when an acceptance criterion is wrong, missing or untestable; **spec** records the change and gets it accepted (Full: signed off again); **route** sends it to **spec**. Projects set up earlier keep their copy of `definition-of-ready-done.md`.
