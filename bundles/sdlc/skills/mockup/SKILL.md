@@ -51,7 +51,7 @@ Start the dev server and capture the current screens that will change (Playwrigh
 ## 4. Present for approval (gate G2)
 
 Capture `after-*.png` screenshots of the mockup, post before/after on the issue (`gh issue comment <n> --body-file`, images committed under `docs/mockups/<n>/` and linked), list open questions, and ask the user to approve.
-Changes go back into the mockup, never straight into code. On approval: `gh issue edit <n> --add-label mockup/approved` and set `status/ready` if the spec is done, else point to **spec** for `<n>`.
+Changes go back into the mockup, never straight into code. On approval: `gh issue edit <n> --add-label mockup/approved` and set `status/ready` if the spec is done (Full: and signed off), else point to **spec** for `<n>`.
 
 ## Agent notes
 

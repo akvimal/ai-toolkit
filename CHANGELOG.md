@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.2.9 - 2026-11-29
+
+- Fix (#24): **build** refuses a Standard or Full issue that has not reached `status/ready`; Fast-track ACs come from the issue; **review** records its verdict as a comment on your own PR. Projects set up earlier keep their copy of `definition-of-ready-done.md`.
+
 ## sdlc 0.2.8 - 2026-11-29
 
 - #28: **mockup** requires the design system only when a mockup is needed; only the template's own `{{…}}` strings count as unfilled; **init** keeps questions and confirmations in the main session.

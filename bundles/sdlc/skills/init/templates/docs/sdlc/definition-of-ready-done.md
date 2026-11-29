@@ -2,7 +2,7 @@
 
 ## Ready (before `/sdlc:build`)
 
-Fast track: issue exists with type, priority, size and clear expected behaviour.
+Fast track: issue exists with type, priority, size and clear expected behaviour. There is no spec file: the expected behaviour is AC-1 (further ones AC-2 ...).
 
 Standard and Full track, all of:
 
@@ -11,12 +11,13 @@ Standard and Full track, all of:
 - [ ] Triggered NFRs listed with measurable targets and how each is verified
 - [ ] Mockup approved if `mockup/required` (gate G2)
 - [ ] Spec signed off (gate G3, Full only)
+- [ ] `status/ready` set (Full: only after sign-off)
 - [ ] Size M or smaller (L split into separate issues)
 
 ## Done (before merge)
 
 - [ ] Branch and PR linked to the issue (`Closes #n`)
-- [ ] Every AC has a passing test whose name includes its id
+- [ ] Every AC has a passing test whose name includes its id (Fast track: ACs come from the issue)
 - [ ] Every triggered NFR has evidence, or an approved waiver with a follow-up issue
 - [ ] CI green; coverage not lower than main
 - [ ] UI matches the approved mockup; screenshots in the PR
