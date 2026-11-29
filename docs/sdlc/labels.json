@@ -39,5 +39,6 @@
 
   {"name": "nfr/waiver", "color": "e99695", "description": "A triggered NFR is waived - follow-up issue linked"},
 
-  {"name": "bundle/sdlc", "color": "006b75", "description": "About the sdlc bundle"}
+  {"name": "bundle/sdlc", "color": "006b75", "description": "About the sdlc bundle"},
+  {"name": "bundle/career", "color": "006b75", "description": "About the career bundle"}
 ]
