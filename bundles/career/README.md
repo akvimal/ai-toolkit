@@ -10,6 +10,6 @@ A personal job and freelance search assistant. The **job-scout** skill (`/career
 
 The assistant never applies, bids, messages, buys platform credits or edits a profile without explicit approval for that action.
 
-**Personal data stays out of this repository.** The profile, trackers and reports are written to a local data folder (default `~/job-search/`), never into the toolkit.
+**Personal data stays out of this repository.** The profile, trackers, reports and research logs (`logs/`: queries, result snippets and why each was kept or skipped) are written to a local data folder (default `~/job-search/`), never into the toolkit.
 
 Targets: Claude Code (plugin `career@vimal-ai`, `scope: user`) and Hermes Agent (`/career` bundle). Needs a capable model with web access; a browser tool helps for signed-in sites. See the repository README for install steps.

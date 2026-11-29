@@ -181,11 +181,36 @@ def test_return_to_spec():
         check(f"#26 AC-1 {name} documents the way back", text, "back to `status/analysis`")
 
 
+def test_career_research_log():
+    """Issue #35."""
+    career = SKILLS.parents[1] / "career/skills"
+    scout = (career / "job-scout/SKILL.md").read_text(encoding="utf-8")
+    log = section(scout, "Research log")
+
+    check("#35 AC-1 one line per search with the file name", log,
+          "logs/yyyy-mm-dd-<step>.jsonl", "one json line", "as each call returns", "empty, blocked or failed")
+    check("#35 AC-1 line has the fields", log,
+          '"time"', '"source"', '"query_or_url"', '"status"', '"results"', '"title"', '"url"', '"snippet"',
+          '"decision"', '"reason"')
+    check("#35 AC-1 sub-agents log too", log, "sub-agent")
+    for name in ("job-market-scan", "freelance-scan", "skill-demand-analysis"):
+        text = (career / name / "SKILL.md").read_text(encoding="utf-8")
+        check(f"#35 AC-1 {name} keeps the log", section(text, "Procedure"),
+              "research log", "../job-scout/skill.md", f"logs/yyyy-mm-dd-{name}.jsonl")
+        check(f"#35 AC-3 {name} reports the log path", section(text, "Procedure"), "give its path")
+    check("#35 AC-2 snippets only", log, "200 characters", "never full page text")
+    check("#35 AC-2 no personal data or secrets", log,
+          "email text, subject or sender", "names or contact details", "credentials or tokens",
+          "tracking parameters")
+    check("#35 AC-3 log stays in the data folder", log, "data folder", "never in a repository")
+
+
 if __name__ == "__main__":
     test_design_system()
     test_design_system_followups()
     test_ready_and_review_gates()
     test_return_to_spec()
+    test_career_research_log()
     failed = results.count(False)
     print(f"skill tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)

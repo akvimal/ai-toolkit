@@ -30,6 +30,7 @@ metadata:
    - Top 5 allied gaps: why it matters (evidence), shortest credible path (course, certification or hands-on project, with effort in weeks), and how to prove it (repository, article, talk, certificate).
    - Resume and profile keywords mapped to the user's real experience.
    - What changed since the previous analysis, if any.
+8. **Research log:** from the first search on, append to `logs/YYYY-MM-DD-skill-demand-analysis.jsonl` as described under "Research log" in **job-scout** (if that skill cannot be invoked, read `../job-scout/SKILL.md`). In the reply, give its path.
 
 ## Pitfalls
 
