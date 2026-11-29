@@ -1,6 +1,6 @@
 ---
 name: spec
-description: Write the specification for an issue - user story, numbered acceptance criteria, scope, affected modules and the NFRs triggered by the change with measurable targets and how each is verified. Use on Standard and Full track issues after discovery (and mockup approval when required).
+description: Write the specification for an issue - user story, numbered acceptance criteria, scope, affected modules and the NFRs triggered by the change with measurable targets and how each is verified. Use on Standard and Full track issues after discovery (and mockup approval when required), and on any issue returned because an acceptance criterion was wrong.
 metadata:
   hermes:
     category: sdlc
@@ -38,6 +38,18 @@ Inputs: the issue, `docs/discovery/<n>.md`, approved mockup, `docs/sdlc/nfr-base
 | Audit | Viewing a record writes user, time, record id | Unit + integration test |
 
 If a target cannot be met now, record a waiver: reason, risk, follow-up issue (create it), and add label `nfr/waiver` to the issue.
+
+## Returned issues
+
+An issue with a `Returned to spec:` comment came back from **build** or **review** because an AC was wrong, missing or untestable.
+
+1. Read that comment, then update only the affected ACs, in the spec on the issue's branch if one exists. Keep AC ids stable: a new AC takes the next number, a dropped one stays listed as removed. Update the test plan and NFRs the change touches.
+2. Note each change in the spec under `## Changes`: date, AC id, old wording, new wording, reason, accepted by.
+3. On the Fast track there is no spec file: edit the ACs in the issue body and record the same note as an issue comment.
+4. Show the old and new wording and get a yes before setting `status/ready`. A Full issue must sign off again (gate G3); the earlier sign-off does not cover changed ACs.
+5. Set `status/ready`, remove `status/analysis`, and point to **build** for `<n>`.
+
+Solo is the default: the person you are working with accepts the change. A project may name who accepts it in `docs/sdlc/definition-of-ready-done.md`; follow that.
 
 ## Efficiency
 

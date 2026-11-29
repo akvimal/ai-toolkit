@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.2.10 - 2026-11-29
+
+- #26: **build** and **review** return an issue to `status/analysis` when an acceptance criterion is wrong, missing or untestable; **spec** records the change and gets it accepted (Full: signed off again); **route** sends it to **spec**. Projects set up earlier keep their copy of `definition-of-ready-done.md`.
+
 ## career 0.2.0 - 2026-11-29
 
 - #35: **job-market-scan**, **freelance-scan** and **skill-demand-analysis** keep a research log in the data folder (queries, result snippets, kept or skipped and why). No email text or personal contact details are logged.

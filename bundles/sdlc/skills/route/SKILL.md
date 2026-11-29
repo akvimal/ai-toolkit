@@ -42,6 +42,8 @@ Ambiguous between idea and real work → ask one question: "Build it now, or par
 | No `type/` or no `priority/` or no `track/` label | **intake** (it classifies and assesses) |
 | `status/idea` or `status/parked` | Ask "develop now?" → yes: **intake**; no: stop |
 | `status/blocked` | Show the blocker from the latest comments; ask how to proceed |
+| `status/analysis`, Fast track, no mockup approval pending | **spec** (returned issue: update its ACs), never **build** |
+| `status/analysis` and `docs/specs/<n>.md` exists, no mockup approval pending | **spec** (returned, or not yet signed off: gate G3), never **build** |
 | `status/analysis`, track standard or full, no `docs/discovery/<n>.md` | **discover** (lite for standard) |
 | `status/analysis` or `status/design`, `mockup/required` without `mockup/approved` | **mockup** |
 | `status/analysis`, track standard or full, no `docs/specs/<n>.md` | **spec** |

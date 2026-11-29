@@ -18,6 +18,8 @@ Check, in order of severity:
 4. **NFRs**: each triggered NFR in the table is actually implemented (timeouts, retries, idempotency, indexes, pagination, audit, a11y).
 5. **Design and maintainability**: fits existing patterns, no duplication of existing helpers or components, clear names, no dead code.
 
+An acceptance criterion that is itself wrong, missing or untestable is a blocking item: start it with `AC problem:`, name the AC and say what is wrong. Do not grade the code as correct just because it matches such an AC.
+
 Do not comment on style that a formatter or linter would catch.
 
 Return:
