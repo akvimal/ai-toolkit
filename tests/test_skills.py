@@ -205,12 +205,40 @@ def test_career_research_log():
     check("#35 AC-3 log stays in the data folder", log, "data folder", "never in a repository")
 
 
+def test_career_verified_results():
+    """Issue #37."""
+    career = SKILLS.parents[1] / "career/skills"
+    profile = (career / "candidate-profile/SKILL.md").read_text(encoding="utf-8")
+    freelance = (career / "freelance-scan/SKILL.md").read_text(encoding="utf-8")
+    market = (career / "job-market-scan/SKILL.md").read_text(encoding="utf-8")
+
+    check("#37 AC-1 profile keeps tenure and engagement type honest", profile,
+          "total career tenure", "do not infer production status", "preserve both",
+          "do not infer engagement type from hours")
+    step = section(freelance, "Procedure")
+    check("#37 AC-2 freelance scan waits for a confirmed profile", step,
+          "**candidate-profile**", "confirmation before the full scan", "pause the scan")
+    check("#37 AC-2 freelance listings are verified", step,
+          "verify they are still available", "state unknowns")
+    check("#37 AC-3 rate benchmark separates budgets from rates", step,
+          "listing budgets separately from freelancer profile rates", "sample size", "source quality")
+    step = section(market, "Procedure")
+    check("#37 AC-4 market scan records the work terms", step,
+          "work arrangement", "remote-eligible countries", "time-zone overlap", "as unknown")
+    check("#37 AC-4 market scan verifies and flags", step,
+          "employer ats/careers page", "exclude closed", "hard requirement")
+    for name, text in (("freelance-scan", freelance), ("job-market-scan", market)):
+        numbers = [int(n) for n in re.findall(r"^(\d+)\. ", section(text, "Procedure"), re.M)]
+        check_true(f"#37 {name} steps are numbered in order", numbers == list(range(1, len(numbers) + 1)))
+
+
 if __name__ == "__main__":
     test_design_system()
     test_design_system_followups()
     test_ready_and_review_gates()
     test_return_to_spec()
     test_career_research_log()
+    test_career_verified_results()
     failed = results.count(False)
     print(f"skill tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)
