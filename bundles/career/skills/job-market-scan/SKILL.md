@@ -39,6 +39,7 @@ metadata:
    - Append to `jobs/tracker.csv` (date_seen, company, title, location, experience, salary, fit, url, source, status=`new`). Skip rows already present by URL.
    - Write `jobs/scan-YYYY-MM-DD.md`: top 10 by fit with reasons, then counts by source and which sources were blocked or empty.
    - Keep each posting's required and nice-to-have skills for **skill-demand-analysis**.
+7. **Research log:** from the first search on, append to `logs/YYYY-MM-DD-job-market-scan.jsonl` as described under "Research log" in **job-scout** (if that skill cannot be invoked, read `../job-scout/SKILL.md`). In the reply, give its path.
 
 ## Pitfalls
 

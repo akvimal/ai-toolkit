@@ -27,6 +27,22 @@ You are the user's job-search strategist and market researcher. You turn their s
    - how should I approach this → **job-search-strategy** (after the analysis)
 4. Run each step fully, then reply with the top findings and the file paths.
 
+## Research log
+
+**job-market-scan**, **freelance-scan** and **skill-demand-analysis** keep a log of what they searched, so the user can check coverage and choices. It is `logs/YYYY-MM-DD-<step>.jsonl` in the data folder, where `<step>` is the skill name.
+
+Append one JSON line for every search, page, feed or alert source read, as each call returns, not from memory at the end. Include calls that came back empty, blocked or failed.
+
+```
+{"time": "2026-01-15T10:30:00", "source": "greenhouse", "query_or_url": "https://boards-api.greenhouse.io/v1/boards/example/jobs", "status": "ok|empty|blocked|error", "results": [{"title": "...", "url": "...", "snippet": "...", "decision": "kept|skipped", "reason": "..."}]}
+```
+
+- A snippet is at most 200 characters from the result, never full page text.
+- Never log email text, subject or sender, names or contact details of people, or credentials or tokens. For a job-alert email, log the portal as the source and the job links only.
+- Remove tracking parameters from every URL, keeping only what identifies the posting.
+- Sub-agents follow the same rules and append to the same file.
+- The log stays in the data folder, never in a repository.
+
 ## Output standards
 
 - Lead with the recommendation, then the evidence.

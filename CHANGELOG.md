@@ -1,5 +1,9 @@
 # Changelog
 
+## career 0.2.0 - 2026-11-29
+
+- #35: **job-market-scan**, **freelance-scan** and **skill-demand-analysis** keep a research log in the data folder (queries, result snippets, kept or skipped and why). No email text or personal contact details are logged.
+
 ## career 0.1.0 - 2026-11-29
 
 - First version (#31): **job-scout** (entry, `/career`), **candidate-profile**, **job-market-scan** (portals, job-alert emails, company career pages), **freelance-scan** (Upwork, Fiverr, talent and expert networks, contract roles, rate benchmarks), **skill-demand-analysis**, **job-search-strategy**. `scope: user`; personal data goes to a local data folder, never the repo.

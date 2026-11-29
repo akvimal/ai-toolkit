@@ -32,6 +32,7 @@ metadata:
 7. Record:
    - Append to `freelance/tracker.csv` (date_seen, platform, title, client, type, budget_rate, duration, fit, url, status=`new`).
    - Write `freelance/scan-YYYY-MM-DD.md`: top opportunities, networks worth joining first, rate benchmarks, profile and gig drafts, blocked or empty sources.
+8. **Research log:** from the first search on, append to `logs/YYYY-MM-DD-freelance-scan.jsonl` as described under "Research log" in **job-scout** (if that skill cannot be invoked, read `../job-scout/SKILL.md`). In the reply, give its path.
 
 ## Pitfalls
 
