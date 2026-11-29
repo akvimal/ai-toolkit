@@ -3,7 +3,9 @@
 Uses throwaway git repos; never contacts GitHub. Run directly or via scripts/validate.py."""
 import contextlib
 import io
+import os
 import shutil
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -14,7 +16,7 @@ import check_eval_results  # noqa: E402
 import check_versions  # noqa: E402
 import install_claude  # noqa: E402
 import install_hermes  # noqa: E402
-from _common import REPO  # noqa: E402
+from _common import REPO, bundle_scope  # noqa: E402
 from promote import git, out, promote  # noqa: E402
 
 results = []
@@ -133,6 +135,38 @@ def test_installers():
           ([other, new], []))
 
 
+def test_bundle_scope():
+    check("AC-1 scope: default is project", bundle_scope({}), "project")
+    check("AC-1 scope: user is kept", bundle_scope({"scope": "user"}), "user")
+
+    scopes = {"helper": "user", "sdlc": "project"}
+    plan = install_claude.plan
+    check("AC-2 claude: only user bundles by default", plan(scopes, [], None), ([("helper", "user")], []))
+    check("AC-2 claude: named project bundle", plan(scopes, ["sdlc"], "/app"),
+          ([("helper", "user"), ("sdlc", "project")], []))
+    check("AC-2 claude: project bundle needs --project", len(plan(scopes, ["sdlc"], None)[1]), 1)
+    check("AC-2 claude: unknown bundle", len(plan(scopes, ["nope"], "/app")[1]), 1)
+    check("AC-2 claude: --project needs --bundle", len(plan(scopes, [], "/app")[1]), 1)
+
+    installed = [{"id": "sdlc@vimal-ai", "scope": "user"}, {"id": "helper@vimal-ai", "scope": "user"},
+                 {"id": "sdlc@other", "scope": "user"}]
+    check("AC-2 claude: user install of a project bundle is reported",
+          install_claude.misplaced(scopes, installed, "vimal-ai"), ["sdlc"])
+
+    check("AC-3 hermes: only user bundles by default", install_hermes.select(scopes, []), (["helper"], []))
+    check("AC-3 hermes: named bundle added", install_hermes.select(scopes, ["sdlc"]), (["helper", "sdlc"], []))
+    check("AC-3 hermes: unknown bundle", len(install_hermes.select(scopes, ["nope"])[1]), 1)
+
+
+def test_piped_output():
+    # The claude CLI prints a check mark, which a piped Windows stream (cp1252) cannot encode.
+    code = ("import sys; sys.path.insert(0, 'scripts'); import install_claude as i; "
+            "i.run([sys.executable, '-c', 'import sys; sys.stdout.buffer.write(chr(10004).encode())'], True)")
+    env = {**os.environ, "PYTHONIOENCODING": "cp1252", "PYTHONDONTWRITEBYTECODE": "1"}
+    r = subprocess.run([sys.executable, "-c", code], cwd=Path(__file__).resolve().parent.parent, env=env, capture_output=True)
+    check("claude: piped output with a check mark does not crash", r.returncode, 0)
+
+
 def test_eval_results():
     def result(error=None, **extra):
         run = {"score": 0, "error": error}
@@ -153,6 +187,8 @@ if __name__ == "__main__":
         test_promote(Path(d))
     test_installers()
     test_eval_results()
+    test_bundle_scope()
+    test_piped_output()
     failed = results.count(False)
     print(f"release tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)

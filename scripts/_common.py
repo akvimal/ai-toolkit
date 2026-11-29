@@ -32,5 +32,13 @@ def bundles(root: Path = ROOT):
         yield manifest.parent, load_yaml(manifest)
 
 
+SCOPES = ("user", "project")
+
+
+def bundle_scope(manifest: dict) -> str:
+    """Where a bundle is installed: for the user, or only in chosen projects (the default)."""
+    return manifest.get("scope") or "project"
+
+
 def skill_dirs(bundle_dir: Path):
     return sorted(p.parent for p in (bundle_dir / "skills").glob("*/SKILL.md"))

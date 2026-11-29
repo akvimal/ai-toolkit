@@ -64,7 +64,8 @@ def new_bundle(name, description, targets):
     (bdir / "skills").mkdir(parents=True)
     (bdir / "bundle.yaml").write_text(
         f"name: {name}\nversion: 0.1.0\ndescription: {description}\ntargets: [{', '.join(targets)}]\n"
-        "model_need: light   # light | strong\n", encoding="utf-8")
+        "model_need: light   # light | strong\n"
+        "scope: project      # project (enabled per project) | user (everywhere)\n", encoding="utf-8")
     if "claude" in targets:
         (bdir / ".claude-plugin").mkdir()
         (bdir / ".claude-plugin/plugin.json").write_text(json.dumps(

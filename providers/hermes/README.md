@@ -5,6 +5,7 @@ Hermes reads the toolkit's skills straight from `bundles/*/skills/` - nothing is
 ```
 python scripts/install_hermes.py          # dry run
 python scripts/install_hermes.py --write  # clones/updates the stable checkout, sets external_dirs, copies skill bundles
+python scripts/install_hermes.py --write --bundle sdlc   # sdlc is scope: project, so name it
 ```
 
 Run it where Hermes runs (inside WSL if Hermes is in WSL - the script writes the paths it sees, e.g. `/mnt/d/workspace/ai-toolkit-stable/...`). The checkout defaults to `<repo>-stable` next to this folder; change it with `--dir`.
