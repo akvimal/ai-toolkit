@@ -63,6 +63,8 @@ python scripts/sync_shared.py
 ```
 Then, for a Hermes target, replace `TODO-first-skill` in `bundles/travel/hermes/travel.yaml` with the skill names, and run `python scripts/validate.py`. A Claude target is added to `.claude-plugin/marketplace.json` for you.
 
+To track its changes, add a `bundle/<name>` label to `docs/sdlc/labels.json`, run `bash scripts/setup-labels.sh`, and add the name to the **Bundle** dropdown in `.github/ISSUE_TEMPLATE/`. This repo's issues are public, like its files.
+
 **Skill, agent or hook?**
 
 | You need | Add |

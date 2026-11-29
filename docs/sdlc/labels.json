@@ -37,5 +37,7 @@
   {"name": "mockup/not-needed", "color": "eeeeee", "description": "No visible UI change"},
   {"name": "mockup/approved", "color": "0e8a16", "description": "Gate G2 passed"},
 
-  {"name": "nfr/waiver", "color": "e99695", "description": "A triggered NFR is waived - follow-up issue linked"}
+  {"name": "nfr/waiver", "color": "e99695", "description": "A triggered NFR is waived - follow-up issue linked"},
+
+  {"name": "bundle/sdlc", "color": "006b75", "description": "About the sdlc bundle"}
 ]
