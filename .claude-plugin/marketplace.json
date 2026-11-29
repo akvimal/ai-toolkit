@@ -11,6 +11,11 @@
       "name": "sdlc",
       "source": "./bundles/sdlc",
       "description": "Lean SDLC with a router: intake, discovery, mockups, specs with NFRs, test-first build, quality gates, backlog grooming."
+    },
+    {
+      "name": "career",
+      "source": "./bundles/career",
+      "description": "Job and freelance search - candidate profile, job portal and career-page scans, freelance and consulting leads, skill demand analysis, search strategy."
     }
   ]
 }

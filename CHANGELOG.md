@@ -1,5 +1,9 @@
 # Changelog
 
+## career 0.1.0 - 2026-11-29
+
+- First version (#31): **job-scout** (entry, `/career`), **candidate-profile**, **job-market-scan** (portals, job-alert emails, company career pages), **freelance-scan** (Upwork, Fiverr, talent and expert networks, contract roles, rate benchmarks), **skill-demand-analysis**, **job-search-strategy**. `scope: user`; personal data goes to a local data folder, never the repo.
+
 ## sdlc 0.2.9 - 2026-11-29
 
 - Fix (#24): **build** refuses a Standard or Full issue that has not reached `status/ready`; Fast-track ACs come from the issue; **review** records its verdict as a comment on your own PR. Projects set up earlier keep their copy of `definition-of-ready-done.md`.

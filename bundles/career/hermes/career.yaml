@@ -1,0 +1,10 @@
+# Hermes skill bundle: installed to ~/.hermes/skill-bundles/career.yaml by scripts/install_hermes.py
+# Gives Hermes a single /career command that starts from the job-scout skill.
+name: career
+description: Job and freelance search - profile, job and freelance scans, skill demand, search strategy.
+skills:
+  - job-scout
+instruction: |
+  Follow the job-scout skill. When it selects a step (candidate-profile, job-market-scan,
+  freelance-scan, skill-demand-analysis, job-search-strategy), load that skill by name and
+  follow it fully. Never apply, bid, message or edit a profile without explicit approval.
