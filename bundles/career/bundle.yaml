@@ -1,6 +1,6 @@
 # Bundle manifest - the provider-neutral source of truth for this bundle.
 name: career
-version: 0.1.0
+version: 0.2.0
 description: Job and freelance search - candidate profile, job portal and career-page scans, freelance and consulting leads, skill demand analysis, search strategy.
 targets: [claude, hermes]
 # strong = needs a capable model (multi-stage reasoning, long instructions); light = fine on small/local models
