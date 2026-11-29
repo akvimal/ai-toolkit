@@ -9,7 +9,9 @@ metadata:
 
 # mockup - decide, then mock consistently
 
-Inputs: the issue, `docs/discovery/<n>.md` if present, `docs/sdlc/design-system.md` (required - if missing, run step 4 of **init** first).
+Inputs: the issue, `docs/discovery/<n>.md` if present, `docs/sdlc/design-system.md` (required).
+
+If that file is missing or still contains any `{{` placeholder, treat it as missing: stop before mocking and run step 4 of **init** first (if that skill cannot be invoked, read `../init/SKILL.md` and follow the step). It also works with no UI code.
 
 ## 1. Decide (confirm the label)
 

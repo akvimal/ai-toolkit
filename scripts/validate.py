@@ -214,7 +214,7 @@ def check_claude_cli():
 
 
 def run_tests():
-    for test in ("test_hooks.py", "test_release.py"):
+    for test in ("test_hooks.py", "test_release.py", "test_skills.py"):
         r = subprocess.run([sys.executable, str(ROOT / "tests" / test)], capture_output=True, text=True)
         print(r.stdout.rstrip())
         if r.returncode:

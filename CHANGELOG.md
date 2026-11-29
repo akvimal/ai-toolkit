@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.2.7 - 2026-11-29
+
+- #22: **init** asks where the design system comes from (code, provided, library); **mockup** and **build** read the file. A partly filled `design-system.md` now counts as unfilled: write `not defined` where there is no value.
+
 ## sdlc 0.2.6 - 2026-11-28
 
 - Breaking (#18): `sdlc` is a `scope: project` bundle; the installers no longer install or connect it unless asked.
