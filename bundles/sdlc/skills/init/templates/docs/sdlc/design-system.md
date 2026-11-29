@@ -1,6 +1,12 @@
 # Design system
 
-Filled by `/sdlc:init` from the actual code. Every mockup and UI change must use what is listed here. Update by PR when the system changes.
+Filled by step 4 of the **init** skill. Write `not defined` where there is no value. Every mockup and UI change must use what is listed here. Update by PR when the system changes.
+
+## Source
+
+- Source: {{extracted from code / provided design system / chosen library}}
+- Link or package: {{URL or package name; "not defined" when extracted from code}}
+- On conflict: {{this system wins / the code wins}}
 
 ## Tokens
 

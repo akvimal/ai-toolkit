@@ -37,7 +37,7 @@ ai-toolkit/
 ├── shared/                            # snippets + sync.yaml → copied into bundles
 ├── mcp/                               # shared MCP server definitions
 ├── scripts/                           # install_*.py, promote.py, check_versions.py, new_skill.py, sync_shared.py, validate.py
-├── tests/                             # test_hooks.py, test_release.py
+├── tests/                             # test_hooks.py, test_release.py, test_skills.py
 └── .github/workflows/validate.yml
 ```
 

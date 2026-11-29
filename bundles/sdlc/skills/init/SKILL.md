@@ -1,6 +1,6 @@
 ---
 name: init
-description: Set up the current repository for the lean SDLC - copies standards, GitHub templates, CI, labels and settings, then extracts the design system and checks NFR gaps. Use once per repo, or to update a repo to the latest templates.
+description: Set up the current repository for the lean SDLC - copies standards, GitHub templates, CI, labels and settings, then sets up the design system and checks NFR gaps. Use once per repo, or to update a repo to the latest templates.
 disable-model-invocation: true
 metadata:
   hermes:
@@ -76,10 +76,25 @@ In `.claude/settings.json`, replace `OWNER/ai-toolkit` with the toolkit's GitHub
    Set the approving review count to 1 if the team requires human review. Branch protection on private repos needs a paid GitHub plan; if the API refuses, say so and continue.
 3. Suggest enabling Dependabot alerts and CodeQL default setup in the repo's Security settings (no files needed).
 
-## 4. Extract the design system (UI repos only)
+## 4. Set up the design system (UI repos only)
 
-Read the theme / Tailwind config, global styles, shared component folder (e.g. `components/ui`) and 2-3 representative pages.
-Fill `docs/sdlc/design-system.md`: colour and spacing tokens, typography, the component inventory with file paths, page layouts, form, table, empty/loading/error patterns, and wording conventions. Only record what exists in the code.
+A repo with no UI (backend, library or CLI with none planned): skip this step and do not ask.
+
+If `docs/sdlc/design-system.md` is already filled (it exists with no `{{` placeholder), keep it. Replace it only after showing the diff and getting a yes.
+
+If the file is missing, copy it from `templates/docs/sdlc/design-system.md` first. If it is partly filled, keep the existing values, fill only the placeholders, and show the diff and get a yes before saving.
+
+Otherwise, and for a partly filled file too, ask which source applies unless `## Source` already records it. With no UI code yet, offer only the provided and library routes.
+
+| Source | Fill the file from |
+|---|---|
+| Extract from code | The theme / Tailwind config, global styles, shared component folder (e.g. `components/ui`) and 2-3 representative pages. Only record what exists in the code |
+| Import a provided system | The values, files or package the user supplies. Ask for its link or package, and which wins on conflict: the provided system or the code |
+| Start from a chosen library | Ask which library, and which wins on conflict: the library or the code. Use its package, the project's theme settings and the choices the user makes |
+
+Record the answer under `## Source` in `docs/sdlc/design-system.md`: the source and, for a provided system or library, its link or package and what wins on conflict. When extracted from code, record link or package `not defined`, on conflict the code wins.
+Then fill the rest: colour and spacing tokens, typography, the component inventory with file paths (or package imports), page layouts, form, table, empty/loading/error patterns, and wording conventions.
+Write `not defined` for anything the source does not give; never invent a value. No `{{` placeholder may remain.
 
 ## 5. NFR gap check
 
@@ -87,7 +102,7 @@ Compare the code against `docs/sdlc/nfr-baseline.md` at a high level (authorizat
 
 ## Efficiency
 
-Init is the most read-heavy skill. Hand steps 4 and 5 each to a sub-agent (delegated task with its own context, if your agent supports one) ("extract tokens, components and page patterns into this template", "check these NFR items, return a gap table") so the codebase scan stays out of this session. Copy templates with `cp`, not by reading and rewriting them; edit only the placeholders.
+Init is the most read-heavy skill. After asking the step 4 question yourself, hand steps 4 and 5 each to a sub-agent (delegated task with its own context, if your agent supports one) ("extract tokens, components and page patterns into this template", "check these NFR items, return a gap table") so the codebase scan stays out of this session. Copy templates with `cp`, not by reading and rewriting them; edit only the placeholders.
 
 ## 6. Finish
 
