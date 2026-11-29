@@ -24,7 +24,8 @@ From an up-to-date main: `git switch main && git pull && git switch -c <type>/<n
 ## 2. Plan
 
 **UI changes:** read `docs/sdlc/design-system.md` before planning and before writing any UI code. Use the listed components and tokens, follow its conflict rule, and give a reason for any new component in the plan and the PR.
-If the file is missing or still contains any `{{` placeholder, first run step 4 of **init** (if that skill cannot be invoked, read `../init/SKILL.md` and follow the step).
+If the file is missing or still contains any unfilled placeholder, first run step 4 of **init** (if that skill cannot be invoked, read `../init/SKILL.md` and follow the step).
+Unfilled placeholders are the `{{…}}` strings from the template `../init/templates/docs/sdlc/design-system.md`, still unchanged in the file. Any other `{{` text, such as `style={{...}}` or `{{ value }}`, is real content.
 
 List the files to change, the tests to write (one or more per AC, named with the AC id), and the triggered NFR checks from the spec. Show the plan; continue unless the user objects.
 

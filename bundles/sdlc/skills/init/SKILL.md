@@ -80,7 +80,9 @@ In `.claude/settings.json`, replace `OWNER/ai-toolkit` with the toolkit's GitHub
 
 A repo with no UI (backend, library or CLI with none planned): skip this step and do not ask.
 
-If `docs/sdlc/design-system.md` is already filled (it exists with no `{{` placeholder), keep it. Replace it only after showing the diff and getting a yes.
+**Unfilled placeholders** are the `{{…}}` strings from the template `templates/docs/sdlc/design-system.md`, still unchanged in the project's file. Any other `{{` text, such as `style={{...}}` or `{{ value }}`, is real content.
+
+If `docs/sdlc/design-system.md` is already filled (it exists with no unfilled placeholder), keep it. Replace it only after showing the diff and getting a yes.
 
 If the file is missing, copy it from `templates/docs/sdlc/design-system.md` first. If it is partly filled, keep the existing values, fill only the placeholders, and show the diff and get a yes before saving.
 
@@ -94,7 +96,7 @@ Otherwise, and for a partly filled file too, ask which source applies unless `##
 
 Record the answer under `## Source` in `docs/sdlc/design-system.md`: the source and, for a provided system or library, its link or package and what wins on conflict. When extracted from code, record link or package `not defined`, on conflict the code wins.
 Then fill the rest: colour and spacing tokens, typography, the component inventory with file paths (or package imports), page layouts, form, table, empty/loading/error patterns, and wording conventions.
-Write `not defined` for anything the source does not give; never invent a value. No `{{` placeholder may remain.
+Write `not defined` for anything the source does not give; never invent a value. No unfilled placeholder may remain.
 
 ## 5. NFR gap check
 
@@ -102,7 +104,7 @@ Compare the code against `docs/sdlc/nfr-baseline.md` at a high level (authorizat
 
 ## Efficiency
 
-Init is the most read-heavy skill. After asking the step 4 question yourself, hand steps 4 and 5 each to a sub-agent (delegated task with its own context, if your agent supports one) ("extract tokens, components and page patterns into this template", "check these NFR items, return a gap table") so the codebase scan stays out of this session. Copy templates with `cp`, not by reading and rewriting them; edit only the placeholders.
+Init is the most read-heavy skill. A sub-agent cannot ask the user anything, so ask every step 4 question (source, link or package, conflict rule, library choices) and get every diff confirmation in the main session. Delegate only reading and filling to a sub-agent (delegated task with its own context, if your agent supports one): "read this source (code, provided system or library) and fill a draft of this template; do not save over an existing file". Hand step 5 to another ("check these NFR items, return a gap table"). This keeps the codebase scan out of this session. Copy templates with `cp`, not by reading and rewriting them; edit only the placeholders.
 
 ## 6. Finish
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.2.8 - 2026-11-29
+
+- #28: **mockup** requires the design system only when a mockup is needed; only the template's own `{{…}}` strings count as unfilled; **init** keeps questions and confirmations in the main session.
+
 ## sdlc 0.2.7 - 2026-11-29
 
 - #22: **init** asks where the design system comes from (code, provided, library); **mockup** and **build** read the file. A partly filled `design-system.md` now counts as unfilled: write `not defined` where there is no value.

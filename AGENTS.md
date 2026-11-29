@@ -39,6 +39,7 @@ Python 3.10+ (needs `pyyaml`), bash scripts and Markdown. No UI, no application 
 | Validate (lint and tests, same as CI) | `python scripts/validate.py` |
 | Hook tests only | `python tests/test_hooks.py` |
 | Release tests only | `python tests/test_release.py` |
+| Skill text tests only | `python tests/test_skills.py` |
 | Version check against main | `python scripts/check_versions.py` |
 | One eval case (uses model credit) | see README, Evals |
 
