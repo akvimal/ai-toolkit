@@ -48,6 +48,7 @@ Every change follows the `sdlc` skills. Standards live in `docs/sdlc/`.
 
 - Any development request: run the **route** skill (the `/sdlc` command) unless the user names a specific sdlc skill.
 - No code without a GitHub issue. Branch names: `feat|fix|chore/<issue>-<slug>`. Never commit to `main` (git hooks in `.githooks/` enforce it; run `git config core.hooksPath .githooks` once per clone).
+- An issue about one bundle also gets the label `bundle/<name>`; repo-wide work (scripts, CI, release) gets none. Keep one bundle per issue and PR.
 - Track decides the path: Fast (intake → build → ship → review), Standard (+ discover lite, spec), Full (+ full interview, spec sign-off).
 - Tests first. Test names include the acceptance criterion id (`AC-2 ...`). Bugs start with a failing test.
 - Conventional Commits with the issue number: `feat(scope): summary (#123)`. PR bodies say `Closes #<number>`.

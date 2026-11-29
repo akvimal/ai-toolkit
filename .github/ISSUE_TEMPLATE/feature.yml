@@ -2,6 +2,14 @@ name: Feature
 description: New behaviour or capability
 labels: ["type/feature"]
 body:
+  - type: dropdown
+    id: bundle
+    attributes:
+      label: Bundle
+      description: Which bundle is this about? Whoever triages adds the matching bundle/<name> label.
+      options:
+        - sdlc
+        - none (repo-wide)
   - type: textarea
     id: problem
     attributes:
