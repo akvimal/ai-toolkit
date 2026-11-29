@@ -19,7 +19,7 @@ Efficiency: run the full suite once, with quiet output piped through `| tail -n 
 
 ## 2. Collect evidence
 
-- **AC → test map**: for each AC in `docs/specs/<n>.md`, the test file and test name that proves it.
+- **AC → test map**: for each AC in `docs/specs/<n>.md`, the test file and test name that proves it. On the Fast track there is no spec file: the issue's expected behaviour is AC-1 (further ones AC-2 ...); take them from the issue (`gh issue view <n> --json body`).
 - **NFR table**: each triggered NFR → how it was met → evidence (test, scan output, measurement), or the waiver issue.
 - **UI**: screenshots of what was built next to the approved mockup (`docs/mockups/<n>/`). Note any intentional difference.
 

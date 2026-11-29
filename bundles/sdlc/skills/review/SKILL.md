@@ -9,7 +9,7 @@ metadata:
 
 # review - standards review (gate G4)
 
-Get the material: `gh pr view <pr> --json title,body,files,labels,closingIssuesReferences`, the linked issue's labels, and the spec path. The diff itself is read by the reviewer agent, not here.
+Get the material: `gh pr view <pr> --json title,body,files,labels,closingIssuesReferences`, the linked issue's labels, and the spec path. On the Fast track there is no spec file: the issue's expected behaviour is AC-1 (further ones AC-2 ...); give the reviewer the issue number in place of the spec path. The diff itself is read by the reviewer agent, not here.
 
 Delegate the line-by-line code review to a reviewer sub-agent with fresh context, so the review is not graded by the session that wrote the code. Give it `references/reviewer-brief.md`, the PR number, the spec path and the NFR table. Without sub-agents, follow the brief yourself, starting from the diff as if seeing it for the first time. Then check the process items yourself:
 
@@ -25,10 +25,14 @@ Delegate the line-by-line code review to a reviewer sub-agent with fresh context
 
 ## Output
 
-Post one review with `gh pr review <pr>`:
-- `--approve` when nothing blocks (for a solo developer this is the G4 approval; on a team a human approval is still required by branch protection),
-- `--request-changes` listing blocking items first, each with file:line and the fix,
-- non-blocking suggestions under a separate heading.
+Post one review. Start its body with `Verdict: approve` or `Verdict: request changes`, then blocking items first, each with file:line and the fix, and non-blocking suggestions under a separate heading.
+
+Check who you are first: compare `gh pr view <pr> --json author -q .author.login` with `gh api user -q .login`.
+- **Your own PR** (same login): `gh pr review <pr> --comment --body-file <file>`. Do not attempt `--approve` or `--request-changes`; GitHub rejects both. The comment records the G4 verdict and the merge decision stays with the person.
+- **Someone else's PR**: `--approve` when nothing blocks, otherwise `--request-changes`.
+
+Solo is the default: the recorded verdict plus the person's merge is gate G4. A project may require more (such as a second person's approval) in `docs/sdlc/definition-of-ready-done.md` or branch protection; follow that, never less.
+
 After merge, the issue closes automatically via `Closes #n`.
 
 ## Efficiency

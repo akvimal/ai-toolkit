@@ -13,13 +13,15 @@ metadata:
 
 Read `gh issue view <n>` and `docs/sdlc/definition-of-ready-done.md`.
 - No issue number → stop; run **intake** first.
+- Standard or Full issue that has not reached `status/ready` → stop; finish **spec** (a Full issue gets `status/ready` only after spec sign-off, gate G3). An issue already `status/in-progress`, or returned from review (its latest review requests changes, as a review state or a `Verdict: request changes` line), can continue.
+- On the Fast track there is no spec file: the issue's expected behaviour is AC-1 (further ones AC-2 ...), read from a bug's expected result, a chore's "Done when" or a feature's acceptance criteria. None stated → stop; run **intake**.
 - Standard/Full without `docs/specs/<n>.md` or numbered ACs → stop; run **spec**.
 - `mockup/required` without `mockup/approved` and the change touches UI → stop; run **mockup**.
 - Work clearly bigger than assessed (new screens, sensitive data, schema change not in the spec) → stop and propose re-running **assess**.
 
 ## 1. Branch
 
-From an up-to-date main: `git switch main && git pull && git switch -c <type>/<n>-<short-slug>` (feat/, fix/, chore/). Never commit on main. Set `status/in-progress`.
+From an up-to-date main: `git switch main && git pull && git switch -c <type>/<n>-<short-slug>` (feat/, fix/, chore/). Never commit on main. Set `status/in-progress` and remove `status/ready` or `status/in-review`. Continuing work: switch to the issue's existing branch instead.
 
 ## 2. Plan
 

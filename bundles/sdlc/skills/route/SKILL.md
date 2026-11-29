@@ -48,7 +48,7 @@ Ambiguous between idea and real work → ask one question: "Build it now, or par
 | Spec exists but Full track not signed off (no `status/ready`) | **spec** (gate G3) |
 | `status/ready` | **build** |
 | `status/in-progress` | Find the branch (`git branch -a --list "*/<n>-*"`). Work left or checks failing → **build** (continue). Done and clean → **ship** |
-| `status/in-review` | Open PR found → **review**; review requested changes → **build** on that branch |
+| `status/in-review` | Open PR found → **review**; latest review requests changes (review state, or a `Verdict: request changes` line) → **build** on that branch |
 
 ## 3. Current work (no issue given)
 

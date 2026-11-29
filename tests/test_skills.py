@@ -110,9 +110,48 @@ def test_design_system_followups():
     check("#28 AC-5 AGENTS.md lists the skill tests", agents, "python tests/test_skills.py")
 
 
+def test_ready_and_review_gates():
+    """Issue #24."""
+    build = read("build/SKILL.md")
+    ready = section(build, "0.")
+    ship = section(read("ship/SKILL.md"), "2.")
+    review = read("review/SKILL.md")
+    output = section(review, "Output")
+    route = read("route/SKILL.md")
+    mockup = read("mockup/SKILL.md")
+    brief = (SKILLS.parents[2] / "shared/snippets/reviewer-brief.md").read_text(encoding="utf-8")
+    template = read("init/templates/docs/sdlc/definition-of-ready-done.md")
+    own = (SKILLS.parents[2] / "docs/sdlc/definition-of-ready-done.md").read_text(encoding="utf-8")
+
+    check("#24 AC-1 build refuses Standard/Full without status/ready", ready,
+          "standard or full", "has not reached `status/ready`", "only after spec sign-off", "stop")
+    check("#24 AC-1 build lets started or returned work continue", ready,
+          "`status/in-progress`", "`verdict: request changes`", "can continue")
+    check("#24 AC-1 mockup does not mark an unsigned Full spec ready", mockup, "full: and signed off")
+    for name, text in (("template", template), ("repo", own)):
+        check(f"#24 AC-2 {name} Ready defines Fast ACs", section(text, "Ready"),
+              "expected behaviour is ac-1", "ac-2")
+        check(f"#24 AC-2 {name} Done covers Fast ACs", section(text, "Done"), "fast track", "from the issue")
+    check("#24 AC-2 build defines Fast ACs", ready, "expected behaviour is ac-1", "ac-2", "no spec file")
+    check("#24 AC-2 ship maps ACs without a spec file", ship,
+          "fast track", "expected behaviour is ac-1", "no spec file")
+    check("#24 AC-2 review takes Fast ACs from the issue", review, "expected behaviour is ac-1")
+    check("#24 AC-2 reviewer brief takes Fast ACs from the issue", brief, "expected behaviour is ac-1")
+    check("#24 AC-3 review compares author and reviewer", output, "--json author", "gh api user")
+    check("#24 AC-3 own PR gets a comment review only", output,
+          "gh pr review <pr> --comment", "do not attempt `--approve` or `--request-changes`",
+          "merge decision stays with the person")
+    check("#24 AC-3 the verdict is written in the comment", output,
+          "`verdict: approve`", "`verdict: request changes`")
+    check("#24 AC-3 route reads a comment verdict", route, "`verdict: request changes`")
+    check("#24 solo is the default and a project can be stricter", output,
+          "solo is the default", "may require more")
+
+
 if __name__ == "__main__":
     test_design_system()
     test_design_system_followups()
+    test_ready_and_review_gates()
     failed = results.count(False)
     print(f"skill tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)
