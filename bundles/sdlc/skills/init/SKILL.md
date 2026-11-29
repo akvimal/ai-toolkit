@@ -82,15 +82,17 @@ A repo with no UI (backend, library or CLI with none planned): skip this step an
 
 If `docs/sdlc/design-system.md` is already filled (it exists with no `{{` placeholder), keep it. Replace it only after showing the diff and getting a yes.
 
-Otherwise ask which source applies. With no UI code yet, offer only the provided and library routes.
+If the file is missing, copy it from `templates/docs/sdlc/design-system.md` first. If it is partly filled, keep the existing values, fill only the placeholders, and show the diff and get a yes before saving.
+
+Otherwise, and for a partly filled file too, ask which source applies unless `## Source` already records it. With no UI code yet, offer only the provided and library routes.
 
 | Source | Fill the file from |
 |---|---|
 | Extract from code | The theme / Tailwind config, global styles, shared component folder (e.g. `components/ui`) and 2-3 representative pages. Only record what exists in the code |
 | Import a provided system | The values, files or package the user supplies. Ask for its link or package, and which wins on conflict: the provided system or the code |
-| Start from a chosen library | Ask which library. Use its package, the project's theme settings and the choices the user makes |
+| Start from a chosen library | Ask which library, and which wins on conflict: the library or the code. Use its package, the project's theme settings and the choices the user makes |
 
-Record the answer under `## Source` in `docs/sdlc/design-system.md`: the source and, for a provided system or library, its link or package and what wins on conflict.
+Record the answer under `## Source` in `docs/sdlc/design-system.md`: the source and, for a provided system or library, its link or package and what wins on conflict. When extracted from code, record link or package `not defined`, on conflict the code wins.
 Then fill the rest: colour and spacing tokens, typography, the component inventory with file paths (or package imports), page layouts, form, table, empty/loading/error patterns, and wording conventions.
 Write `not defined` for anything the source does not give; never invent a value. No `{{` placeholder may remain.
 

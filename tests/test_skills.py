@@ -50,6 +50,18 @@ def test_design_system():
     check("AC-4 build handles a missing or unfilled file", build, "`{{`", "step 4", "../init/SKILL.md")
     check("AC-5 init skips a repo with no UI", step, "no UI", "do not ask")
     check("AC-5 init does not replace a filled file silently", step, "already filled", "diff", "yes")
+    check("AC-5 init keeps values in a partly filled file", step,
+          "partly filled", "keep the existing values", "only the placeholders", "show the diff and get a yes before saving")
+    check("AC-3 init creates a missing file from the template", step,
+          "file is missing", "copy", "templates/docs/sdlc/design-system.md")
+    check("AC-2 init asks the conflict rule for a library", step,
+          "ask which library, and which wins on conflict")
+    check("AC-2 init states the conflict value for extraction", step,
+          "link or package `not defined`, on conflict the code wins")
+    plan = section(build, "2.")
+    before_show = plan.split("Show the plan")[0]
+    check("AC-4 build settles the design file before showing the plan", before_show,
+          "docs/sdlc/design-system.md", "`{{`", "reason for any new component")
 
 
 if __name__ == "__main__":
