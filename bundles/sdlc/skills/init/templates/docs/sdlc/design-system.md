@@ -6,7 +6,7 @@ Filled by step 4 of the **init** skill. Write `not defined` where there is no va
 
 - Source: {{extracted from code / provided design system / chosen library}}
 - Link or package: {{URL or package name; "not defined" when extracted from code}}
-- On conflict: {{this system wins / the code wins}}
+- On conflict: {{the provided system wins / the library wins / the code wins}}
 
 ## Tokens
 

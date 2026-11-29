@@ -9,9 +9,7 @@ metadata:
 
 # mockup - decide, then mock consistently
 
-Inputs: the issue, `docs/discovery/<n>.md` if present, `docs/sdlc/design-system.md` (required).
-
-If that file is missing or still contains any `{{` placeholder, treat it as missing: stop before mocking and run step 4 of **init** first (if that skill cannot be invoked, read `../init/SKILL.md` and follow the step). It also works with no UI code.
+Inputs: the issue, `docs/discovery/<n>.md` if present, `docs/sdlc/design-system.md` (required unless the decision is `mockup/not-needed`).
 
 ## 1. Decide (confirm the label)
 
@@ -22,6 +20,9 @@ If that file is missing or still contains any `{{` placeholder, treat it as miss
 | `mockup/not-needed` | Backend/API only, refactor, bug restoring intended behaviour | One-line reason on the issue; stop |
 
 Rule of thumb: if two developers could build it differently from the same text, it needs a mockup.
+
+**Design system gate** (after deciding). A `mockup/not-needed` change does not need the design system: stop as above. For the other two decisions, if `docs/sdlc/design-system.md` is missing or still contains any unfilled placeholder, treat it as missing: stop before mocking and run step 4 of **init** first (if that skill cannot be invoked, read `../init/SKILL.md` and follow the step). A project with no UI code yet is not an exception: step 4 then offers only the provided and library sources.
+Unfilled placeholders are the `{{…}}` strings from the template `../init/templates/docs/sdlc/design-system.md`, still unchanged in the file. Any other `{{` text, such as `style={{...}}` or `{{ value }}`, is real content.
 
 ## 2. Reference screenshots
 

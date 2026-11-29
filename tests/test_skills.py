@@ -18,6 +18,11 @@ def check(label, text, *needles):
     print(f"{'FAIL' if missing else 'PASS'} {label}" + (f" (missing {missing!r})" if missing else ""))
 
 
+def check_true(label, ok):
+    results.append(bool(ok))
+    print(f"{'PASS' if ok else 'FAIL'} {label}")
+
+
 def read(path: str) -> str:
     return (SKILLS / path).read_text(encoding="utf-8")
 
@@ -32,7 +37,7 @@ def test_design_system():
     step = section(read("init/SKILL.md"), "4.")
     template = read("init/templates/docs/sdlc/design-system.md")
     source = section(template, "Source")
-    inputs = read("mockup/SKILL.md").split("## 1.")[0]
+    gate = section(read("mockup/SKILL.md"), "1.")
     build = read("build/SKILL.md")
 
     check("AC-1 init asks which of the three sources applies", step,
@@ -42,12 +47,12 @@ def test_design_system():
     check("AC-2 init records link or package and who wins", step, "link or package", "wins on conflict")
     check("AC-2 init never invents values", step, "not defined", "never invent")
     check("AC-2 template asks for link, package and conflict rule", source, "link or package", "on conflict")
-    check("AC-3 mockup treats placeholders as missing and stops", inputs,
-          "missing or still contains", "`{{`", "before mocking", "step 4", "../init/SKILL.md")
+    check("AC-3 mockup treats placeholders as missing and stops", gate,
+          "missing or still contains", "unfilled placeholder", "before mocking", "step 4", "../init/SKILL.md")
     check("AC-3 init offers two sources without UI code", step, "no UI code", "only the provided and library")
     check("AC-4 build reads the file before UI code", build,
           "docs/sdlc/design-system.md", "before writing any UI code", "listed components", "reason for any new component")
-    check("AC-4 build handles a missing or unfilled file", build, "`{{`", "step 4", "../init/SKILL.md")
+    check("AC-4 build handles a missing or unfilled file", build, "unfilled placeholder", "step 4", "../init/SKILL.md")
     check("AC-5 init skips a repo with no UI", step, "no UI", "do not ask")
     check("AC-5 init does not replace a filled file silently", step, "already filled", "diff", "yes")
     check("AC-5 init keeps values in a partly filled file", step,
@@ -61,11 +66,53 @@ def test_design_system():
     plan = section(build, "2.")
     before_show = plan.split("Show the plan")[0]
     check("AC-4 build settles the design file before showing the plan", before_show,
-          "docs/sdlc/design-system.md", "`{{`", "reason for any new component")
+          "docs/sdlc/design-system.md", "unfilled placeholder", "reason for any new component")
+
+
+def test_design_system_followups():
+    """Issue #28."""
+    init = read("init/SKILL.md")
+    step = section(init, "4.")
+    efficiency = section(init, "Efficiency")
+    template = read("init/templates/docs/sdlc/design-system.md")
+    mockup = read("mockup/SKILL.md")
+    build = read("build/SKILL.md")
+    evals = SKILLS.parent / "evals/mockup-placeholder-design-system/graders"
+    behaviour = (evals / "behaviour.md").read_text(encoding="utf-8")
+    loaded = evals / "skill-loaded.md"
+    loaded = loaded.read_text(encoding="utf-8") if loaded.exists() else ""
+    agents = (SKILLS.parents[2] / "AGENTS.md").read_text(encoding="utf-8")
+
+    check("#28 AC-1 init keeps questions and confirmations in the main session", efficiency,
+          "every step 4 question", "diff confirmation", "main session", "delegate only reading and filling")
+    check("#28 AC-2 eval fails an offer of extraction", behaviour, "FAIL if", "offers extraction")
+    check("#28 AC-2 eval checks the mockup skill was loaded", loaded, "type: tool_used", "tool: Skill", "mockup")
+    gate = section(mockup, "1.")
+    check("#28 AC-3 mockup decides before requiring the design system", gate,
+          "mockup/not-needed", "does not need the design system", "before mocking")
+    check("#28 AC-3 mockup states the no-UI-code case", gate, "a project with no UI code yet is not an exception")
+
+    rule = "strings from the template"
+    for name, text in (("init", step), ("mockup", mockup), ("build", build)):
+        check(f"#28 AC-4 {name} matches only template placeholders", text,
+              rule, "templates/docs/sdlc/design-system.md", "`style={{...}}`", "`{{ value }}`", "real content")
+    placeholders = set(re.findall(r"\{\{.*?\}\}", template))
+    check_true("#28 AC-4 template placeholders are detectable", {"{{}}", "{{Button}}"} <= placeholders)
+    check_true("#28 AC-4 real content is not a template placeholder",
+               not placeholders & {"{{...}}", "{{ value }}"})
+
+    source = section(template, "Source")
+    check("#28 AC-5 template conflict wording", source,
+          "the provided system wins", "the library wins", "the code wins")
+    check("#28 AC-5 init conflict wording", step, "the provided system or the code", "the library or the code")
+    check("#28 AC-5 filled from what the user supplied", step, "the values, files or package the user supplies")
+    check("#28 AC-5 build handles missing, and does so first", build, "file is missing", "first run step 4")
+    check("#28 AC-5 AGENTS.md lists the skill tests", agents, "python tests/test_skills.py")
 
 
 if __name__ == "__main__":
     test_design_system()
+    test_design_system_followups()
     failed = results.count(False)
     print(f"skill tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)
