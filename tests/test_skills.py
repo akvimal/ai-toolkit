@@ -298,6 +298,55 @@ def test_career_skill_tracker():
     check("#39 NFR-6 one retry then a file", imports, "retry once", "fall back to a file")
 
 
+def test_career_tracker_flows():
+    """Issue #47."""
+    career = SKILLS.parents[1] / "career/skills"
+    profile = (career / "candidate-profile/SKILL.md").read_text(encoding="utf-8")
+    scout = (career / "job-scout/SKILL.md").read_text(encoding="utf-8")
+    steps = section(profile, "Procedure")
+    tracker = section(profile, "Skill tracker")
+    rebuild = section(profile, "Rebuild from tracker")
+    upgrade = section(profile, "Upgrade")
+
+    check("#47 AC-1 confirmed answers change only with the user's say", tracker,
+          "confirmed skill level or exclusion", "when there is no tracker", "on any path",
+          "unless the user changed it or approves", "a document, an inference or a rebuild is not approval")
+    check("#47 AC-2 rebuild touches only skills and keywords", rebuild,
+          "the user, **job-scout** or a skill change in chat", "only the skills section and search keywords",
+          "no document request, import or interview", "last updated stays", "does not rewrite `skills.csv`")
+    check("#47 AC-2 a rebuild request skips the full flow", steps, "rebuild from tracker", "nothing else here")
+    check("#47 AC-3 excluded skills and their keyword combinations go", rebuild,
+          "leave out", "`exclude`", "remove every search keyword combination", "whole word, ignoring case",
+          "excluding `java` keeps `javascript`", "invent no replacements", "list what you removed",
+          "fewer than 10")
+    check("#47 AC-4 untracked skill is asked about before saving", rebuild,
+          "no tracker row", "name it", "add or drop", "before saving `profile.md`")
+    check("#47 AC-5 unreadable tracker writes neither file", rebuild,
+          "unreadable tracker", "write neither file", "name the problem and the row")
+    check("#47 AC-6 job-scout asks for a rebuild only on these differences", section(scout, "Procedure"),
+          "before any scan", "not excluded is missing from the skills section", "another level",
+          "blank level matches \"level not set\"", "excluded or untracked skill",
+          "search keywords name an excluded skill", "otherwise do not",
+          "absent from search keywords is not a difference")
+    check("#47 AC-7 first build only with neither file", steps,
+          "neither file", "first build", "only here", "resume or linkedin profile unprompted")
+    check_true("#47 AC-7 no other trigger asks for a document", "none has been imported" not in profile)
+    check("#47 AC-8 upgrade seeds the tracker from the profile", upgrade,
+          "without first asking for a document", "skills section", "same levels", "`source` = `profile`",
+          "blank unless the profile states them", "grouped by category", "only after the user confirms",
+          "no stated level", "leave it blank", "where it will go", "until the user agrees")
+    check("#47 AC-9 upgrade asks nothing already answered", upgrade,
+          "ask nothing the profile already answers")
+    check("#47 AC-10 a document comes after the seeded tracker", upgrade,
+          "first seed and confirm", "then treat the document as a new document")
+    check("#47 AC-11 unconfirmed or unreadable upgrade changes nothing", upgrade,
+          "does not confirm", "missing or cannot be understood", "write and change no file", "say why",
+          "do not fall back to a first build")
+    check("#47 AC-12 a tracker without a profile is kept", steps,
+          "`skills.csv` and no `profile.md`", "keep the rows as they are", "build the profile from them",
+          "only about what the tracker does not hold")
+
+
 if __name__ == "__main__":
     test_design_system()
     test_design_system_followups()
@@ -306,6 +355,7 @@ if __name__ == "__main__":
     test_career_research_log()
     test_career_verified_results()
     test_career_skill_tracker()
+    test_career_tracker_flows()
     failed = results.count(False)
     print(f"skill tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)
