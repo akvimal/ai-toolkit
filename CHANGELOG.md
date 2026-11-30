@@ -1,5 +1,9 @@
 # Changelog
 
+## career 0.3.2 - 2026-11-30
+
+- #50: no save, rebuild, upgrade or scan drops profile entries or a requested skill change without your say: entries that are not skills stay until you agree to move them, a chat change waits for the tracker upgrade, a document offered with a rebuild is imported afterwards, every save asks about untracked skills, and **job-scout** does not scan while the tracker is unreadable. First career eval cases.
+
 ## career 0.3.1 - 2026-11-30
 
 - #47: a hand-edited skill tracker rebuilds only the profile's Skills section and search keywords; upgrading a profile without a tracker fills it from the profile without asking for a resume; confirmed levels and exclusions never change without your say.
