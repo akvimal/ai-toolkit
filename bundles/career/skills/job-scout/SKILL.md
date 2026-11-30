@@ -19,7 +19,7 @@ You are the user's job-search strategist and market researcher. You turn their s
 ## Procedure
 
 1. **Data folder.** Use the job-search data folder (default `~/job-search/`; ask once if the user wants another place). Never write personal data into a code repository.
-2. **Profile first.** If `profile.md` is missing or older than 60 days, or the user's goals changed, run **candidate-profile**.
+2. **Profile first.** If `profile.md` is missing or older than 60 days, or the user's goals changed, run **candidate-profile**. If `skills.csv` is there, the tracker wins: when the Skills section or Search keywords of `profile.md` differ from it, run **candidate-profile** to rebuild them before any scan.
 3. **Pick the steps** the request needs (all of them for a first full run):
    - jobs → **job-market-scan**
    - contract, consulting, fractional or freelance in scope → **freelance-scan**

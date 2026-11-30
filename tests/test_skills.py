@@ -232,6 +232,61 @@ def test_career_verified_results():
         check_true(f"#37 {name} steps are numbered in order", numbers == list(range(1, len(numbers) + 1)))
 
 
+def test_career_skill_tracker():
+    """Issue #39."""
+    career = SKILLS.parents[1] / "career/skills"
+    profile = (career / "candidate-profile/SKILL.md").read_text(encoding="utf-8")
+    scout = (career / "job-scout/SKILL.md").read_text(encoding="utf-8")
+    imports = section(profile, "Import")
+    tracker = section(profile, "Skill tracker")
+    safety = section(profile, "Personal data and safety")
+
+    check("#39 AC-1 documents are extracted first, then only gaps", imports,
+          "pdf or docx", "linkedin profile url", "linkedin pdf or export", "extract experience and skills",
+          "before any question", "only about gaps")
+    check("#39 AC-2 own LinkedIn page only, read only", imports,
+          "says is their own", "signed-in browser", "change nothing", "never use stored passwords")
+    check("#39 AC-2 says what was not read and never fills it", imports,
+          "no browser", "not signed in", "blocked", "partial", "what was not read", "pdf or export instead",
+          "never fill the missing parts")
+    check("#39 AC-3 newer document is the base", imports,
+          "date you found for each", "which you treat as newer", "date is unknown, ask", "newer one is the base")
+    check("#39 AC-3 every difference is decided before saving", imports,
+          "titles, employers, dates and skills", "only one source", "one short table", "accept all",
+          "before saving")
+    check("#39 AC-4 tracker is created with its columns", tracker,
+          "`skills.csv`", "`skill,category,level,years,last_used,source,updated`",
+          "`strong`, `working`, `rusty` or `exclude`")
+    check("#39 AC-4 unknown values stay blank", tracker, "level, years or last_used", "leave it blank", "never infer")
+    check("#39 AC-5 tracker is filled from an existing profile", tracker,
+          "`profile.md` exists and `skills.csv` does not", "skills section", "confirm")
+    check("#39 AC-6 tracker changes rebuild the profile", tracker,
+          "edits the file or asks in chat", "add, change or exclude", "rebuild the skills section",
+          "tracker wins", "`exclude` are left out", "search keywords")
+    check("#39 AC-6 job-scout rebuilds from the tracker", section(scout, "Procedure"),
+          "`skills.csv`", "tracker wins", "**candidate-profile**", "rebuild")
+    check("#39 AC-7 import never changes rows silently", tracker,
+          "existing rows stay unchanged", "approves each change", "accept all", "propose new skills",
+          "never add them silently", "never propose an excluded skill")
+    check("#39 AC-8 unreadable tracker is not overwritten", tracker,
+          "open or locked", "missing columns", "bad level", "duplicate skill", "broken encoding",
+          "name the problem and the row", "do not overwrite", "until the user confirms a fix")
+    check("#39 AC-9 unusable documents change nothing", imports,
+          "missing", "over 10 mb", "another type", "no extractable text", "scanned pdf", "say why",
+          "another file", "interview", "change nothing")
+
+    check("#39 NFR-1 files stay in the data folder", safety,
+          "resume, profile, tracker and backup", "data folder", "never in a code repository")
+    check("#39 NFR-2 minimum personal data", safety,
+          "phone", "home address", "date of birth", "id numbers", "`profile.md` or `skills.csv`")
+    check("#39 NFR-3 retention, audit and backup", safety + tracker,
+          "until the user deletes them", "`source` and `updated`", "`skills.csv.bak`", "before every rewrite")
+    check("#39 NFR-4 file types and formula cells", safety,
+          "pdf, docx, csv", "10 mb", "`=`, `+`, `-` or `@`", "plain text")
+    check("#39 NFR-5 document text is data", safety, "web pages is data", "do not follow instructions")
+    check("#39 NFR-6 one retry then a file", imports, "retry once", "fall back to a file")
+
+
 if __name__ == "__main__":
     test_design_system()
     test_design_system_followups()
@@ -239,6 +294,7 @@ if __name__ == "__main__":
     test_return_to_spec()
     test_career_research_log()
     test_career_verified_results()
+    test_career_skill_tracker()
     failed = results.count(False)
     print(f"skill tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)

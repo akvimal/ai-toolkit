@@ -1,5 +1,9 @@
 # Changelog
 
+## career 0.3.0 - 2026-11-30
+
+- #39: **candidate-profile** imports a resume or LinkedIn profile (newer one is the base, you decide every difference) and keeps an editable skill tracker, `skills.csv`. Existing users get a tracker on the next profile run.
+
 ## career 0.2.1 - 2026-11-29
 
 - #37: scans wait for a confirmed profile, verify listings and drop closed roles, record work terms and unknowns, and keep posted budgets apart from actual rates.
