@@ -43,9 +43,9 @@ Everything is read from and written to the job-search data folder (default `~/jo
 **LinkedIn URL.** Open it only for a profile the user says is their own; ask if they have not said so. Read it in the user's signed-in browser, only when asked, never on a schedule. Change nothing on the page and never use stored passwords. If there is no browser, the user is not signed in, the page is blocked or only a partial page loads, retry once at most, then fall back to a file: say what was not read and ask for a PDF or export instead. Never fill the missing parts yourself.
 
 **Two sources (resume and LinkedIn):**
-1. State the date you found for each, where you found it, and which you treat as newer. A file's modified time or the day you opened a page is not the document's date. If a date is unknown, ask the user.
+1. State the date you found for each, where you found it, and which you treat as newer. A file's modified time or the day you opened a page is not the document's date. If a date is unknown, ask the user: propose no base without a date, and ask which is newer.
 2. The newer one is the base.
-3. List every difference in titles, employers, dates and skills in one short table, including items found in only one source.
+3. List every difference in titles, employers, dates and skills in one short table, a numbered table with the columns item, resume and LinkedIn, including items found in only one source. Use one row per difference and name each skill by name. Never summarise, group or shorten the list with "such as" or "and more", however long it is.
 4. The user decides each difference, or all at once ("accept all"), before saving. Save nothing until then.
 
 ## Skill tracker

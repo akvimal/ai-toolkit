@@ -254,6 +254,10 @@ def test_career_skill_tracker():
     check("#39 AC-3 every difference is decided before saving", imports,
           "titles, employers, dates and skills", "only one source", "one short table", "accept all",
           "before saving")
+    check("#39 AC-3 newer or ask is always stated", imports,
+          "propose no base without a date", "ask which is newer")
+    check("#39 AC-3 differences are a complete numbered table", imports,
+          "numbered table", "one row per difference", "each skill by name", "never summarise", "such as")
     check("#39 AC-4 tracker is created with its columns", tracker,
           "`skills.csv`", "`skill,category,level,years,last_used,source,updated`",
           "`strong`, `working`, `rusty` or `exclude`")
