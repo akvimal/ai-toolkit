@@ -1,5 +1,9 @@
 # Changelog
 
+## career 0.3.1 - 2026-11-30
+
+- #47: a hand-edited skill tracker rebuilds only the profile's Skills section and search keywords; upgrading a profile without a tracker fills it from the profile without asking for a resume; confirmed levels and exclusions never change without your say.
+
 ## career 0.3.0 - 2026-11-30
 
 - #39: **candidate-profile** imports a resume or LinkedIn profile (newer one is the base, you decide every difference) and keeps an editable skill tracker, `skills.csv`, holding real skills only, which you confirm before saving. Existing users get a tracker on the next profile run.
