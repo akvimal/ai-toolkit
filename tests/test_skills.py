@@ -279,6 +279,13 @@ def test_career_skill_tracker():
           "missing", "over 10 mb", "another type", "no extractable text", "scanned pdf", "say why",
           "another file", "interview", "change nothing")
 
+    check("#39 AC-10 only real skills are tracker rows", tracker,
+          "named technology, tool, method or professional capability", "job posting could ask for",
+          "domains go under domains", "projects or products go under experience",
+          "versions and variants", "share one row")
+    check("#39 AC-10 grouped list is confirmed before saving", tracker,
+          "grouped by category", "confirm it before saving")
+
     check("#39 NFR-1 files stay in the data folder", safety,
           "resume, profile, tracker and backup", "data folder", "never in a code repository")
     check("#39 NFR-2 minimum personal data", safety,

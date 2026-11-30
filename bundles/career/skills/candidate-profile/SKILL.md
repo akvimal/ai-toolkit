@@ -54,6 +54,8 @@ Everything is read from and written to the job-search data folder (default `~/jo
 
 - `level` is `strong`, `working`, `rusty` or `exclude`. `source` is `resume`, `linkedin`, `profile` or `user`. `updated` is the date the row last changed (YYYY-MM-DD).
 - For level, years or last_used that neither the documents nor the user gave, leave it blank; never infer it.
+- **What counts as a skill:** a named technology, tool, method or professional capability that a job posting could ask for. Business domains go under Domains and projects or products go under Experience in `profile.md`, not into the tracker. Broad phrases that name no such thing are not rows. Versions and variants of one skill share one row.
+- **Confirm the list:** before adding rows, show the proposed skills grouped by category and ask the user to confirm it before saving. This does not change rows already in the tracker.
 - **First build:** with no tracker, create it from what was imported and answered.
 - **Existing profile:** if `profile.md` exists and `skills.csv` does not, fill the tracker from the profile's Skills section and ask the user to confirm it.
 - **Updates:** when the user edits the file or asks in chat to add, change or exclude a skill, keep that change in `skills.csv` and rebuild the Skills section of `profile.md` from it. The tracker wins over `profile.md`. Skills with level `exclude` are left out of the profile and its Search keywords. Skills with a blank level are listed as "level not set".
