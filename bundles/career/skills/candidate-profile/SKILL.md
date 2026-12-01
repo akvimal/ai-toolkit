@@ -22,7 +22,7 @@ Everything is read from and written to the job-search data folder (default `~/jo
 
 1. **Load what exists and pick the path.** Read `profile.md` and `skills.csv` if they are there (see Skill tracker).
    - A rebuild is asked for and both files exist: follow Rebuild from tracker and nothing else here.
-   - A skill change asked in chat and at least one of the files exists: follow Updates under Skill tracker. With a profile and no tracker, that starts with Upgrade.
+   - A skill change asked in chat and `profile.md` exists: follow Updates under Skill tracker; with no `skills.csv`, that starts with Upgrade. If the same request also changes anything else or offers a document, apply the skill change this way, then continue as for Both files.
    - Neither file: first build. Only here, ask for a resume or LinkedIn profile unprompted, and follow Import.
    - `profile.md` and no `skills.csv`: follow Upgrade, then continue from step 2 for gaps only.
    - `skills.csv` and no `profile.md`: keep the rows as they are and build the profile from them. In step 2, ask only about what the tracker does not hold. For a skill change asked in chat, apply it to the tracker first (other rows unchanged), then build the profile.

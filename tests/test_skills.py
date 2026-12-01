@@ -380,6 +380,11 @@ def test_career_tracker_save_rules():
           "skill change", "apply it to the tracker", "other rows unchanged", "build the profile")
     check_true("#50 AC-5 no path saves a chat change before there is a tracker",
                "save that change to `skills.csv` first" not in profile)
+    chat = next((line for line in steps.splitlines() if line.strip().startswith("- A skill change asked in chat")), "")
+    check("#50 AC-7 the chat change route needs a profile", chat, "and `profile.md` exists", "follow updates")
+    check_true("#50 AC-7 one route for a tracker without a profile", "at least one of the files" not in steps)
+    check("#50 AC-5 a combined chat request keeps its other changes", chat,
+          "also changes anything else or offers a document", "apply the skill change", "continue as for both files")
     check("#50 AC-9 an unreadable tracker blocks every save", saves,
           "unreadable tracker", "write neither file", "name the problem and the row")
     check("#50 AC-10 every save asks about an untracked skill", saves,
