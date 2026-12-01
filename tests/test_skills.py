@@ -307,6 +307,8 @@ def test_career_tracker_flows():
     tracker = section(profile, "Skill tracker")
     rebuild = section(profile, "Rebuild from tracker")
     upgrade = section(profile, "Upgrade")
+    # #50 moved the rules every save shares out of the rebuild section.
+    rebuilt = section(profile, "Every save") + rebuild
 
     check("#47 AC-1 confirmed answers change only with the user's say", tracker,
           "confirmed skill level or exclusion", "when there is no tracker", "on any path",
@@ -315,13 +317,13 @@ def test_career_tracker_flows():
           "the user, **job-scout** or a skill change in chat", "only the skills section and search keywords",
           "no document request, import or interview", "last updated stays", "does not rewrite `skills.csv`")
     check("#47 AC-2 a rebuild request skips the full flow", steps, "rebuild from tracker", "nothing else here")
-    check("#47 AC-3 excluded skills and their keyword combinations go", rebuild,
+    check("#47 AC-3 excluded skills and their keyword combinations go", rebuilt,
           "leave out", "`exclude`", "remove every search keyword combination", "whole word, ignoring case",
           "excluding `java` keeps `javascript`", "invent no replacements", "list what you removed",
           "fewer than 10")
-    check("#47 AC-4 untracked skill is asked about before saving", rebuild,
-          "no tracker row", "name it", "add or drop", "before saving `profile.md`")
-    check("#47 AC-5 unreadable tracker writes neither file", rebuild,
+    check("#47 AC-4 untracked skill is asked about before saving", rebuilt,
+          "no tracker row", "name it", "add or drop", "do not save `profile.md` before the answer")
+    check("#47 AC-5 unreadable tracker writes neither file", rebuilt,
           "unreadable tracker", "write neither file", "name the problem and the row")
     check("#47 AC-6 job-scout asks for a rebuild only on these differences", section(scout, "Procedure"),
           "before any scan", "not excluded is missing from the skills section", "another level",
@@ -347,6 +349,55 @@ def test_career_tracker_flows():
           "only about what the tracker does not hold")
 
 
+def test_career_tracker_save_rules():
+    """Issue #50."""
+    career = SKILLS.parents[1] / "career/skills"
+    profile = (career / "candidate-profile/SKILL.md").read_text(encoding="utf-8")
+    scout = section((career / "job-scout/SKILL.md").read_text(encoding="utf-8"), "Procedure")
+    steps = section(profile, "Procedure")
+    saves = section(profile, "Every save")
+    rebuild = section(profile, "Rebuild from tracker")
+    upgrade = section(profile, "Upgrade")
+    tracker = section(profile, "Skill tracker")
+
+    check("#50 AC-1 a non-skill entry stays through any save", saves,
+          "full update, import, upgrade or rebuild", "not agreed to move", "stays in the skills section unchanged",
+          "even if it mentions an excluded skill", "no tracker row", "not an untracked skill",
+          "unless the user raises it")
+    check("#50 AC-2 a non-skill entry is no reason to rebuild", scout,
+          "an entry that is not a skill", "never a difference")
+    check("#50 AC-3 a rebuild finishes before an offered document", rebuild,
+          "finish the rebuild first", "imports nothing", "as a new document", "say so")
+    check("#50 AC-3 no import inside a rebuild", steps, "on every path but a rebuild")
+    check("#50 AC-4 a stopped rebuild leaves the document", rebuild,
+          "rebuild stops", "do not import the document", "still to be done")
+    check("#50 AC-5 upgrade comes before a chat change", upgrade,
+          "skill change asked in chat", "write no tracker before", "apply the change to the confirmed tracker",
+          "rebuild", "without asking for the change again")
+    check("#50 AC-6 an unconfirmed upgrade names the lost change", upgrade,
+          "write and change no file", "requested change was not applied", "naming it")
+    check("#50 AC-7 a change with a tracker and no profile", steps,
+          "skill change", "apply it to the tracker", "other rows unchanged", "build the profile")
+    check_true("#50 AC-5 no path saves a chat change before there is a tracker",
+               "save that change to `skills.csv` first" not in profile)
+    chat = next((line for line in steps.splitlines() if line.strip().startswith("- A skill change asked in chat")), "")
+    check("#50 AC-7 the chat change route needs a profile", chat, "and `profile.md` exists", "follow updates")
+    check_true("#50 AC-7 one route for a tracker without a profile", "at least one of the files" not in steps)
+    check("#50 AC-5 a combined chat request keeps its other changes", chat,
+          "also changes anything else or offers a document", "apply the skill change", "continue as for both files")
+    check("#50 AC-9 an unreadable tracker blocks every save", saves,
+          "unreadable tracker", "write neither file", "name the problem and the row")
+    check("#50 AC-10 every save asks about an untracked skill", saves,
+          "readable tracker", "no tracker row", "name it", "add or drop", "do not save `profile.md` before the answer")
+    check("#50 AC-11 every save applies the exclusions", saves,
+          "leave out", "`exclude`", "remove every search keyword combination", "whole word, ignoring case",
+          "list what you removed")
+    check("#50 AC-5 chat updates point to the upgrade", tracker, "no `skills.csv`", "upgrade first")
+    check("#50 AC-8 job-scout does not scan on an unreadable tracker", scout,
+          "cannot be read", "name the problem and the row", "do not scan", "until it is fixed",
+          "says to go ahead", "not checked against the tracker")
+
+
 if __name__ == "__main__":
     test_design_system()
     test_design_system_followups()
@@ -356,6 +407,7 @@ if __name__ == "__main__":
     test_career_verified_results()
     test_career_skill_tracker()
     test_career_tracker_flows()
+    test_career_tracker_save_rules()
     failed = results.count(False)
     print(f"skill tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)

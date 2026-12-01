@@ -22,12 +22,13 @@ Everything is read from and written to the job-search data folder (default `~/jo
 
 1. **Load what exists and pick the path.** Read `profile.md` and `skills.csv` if they are there (see Skill tracker).
    - A rebuild is asked for and both files exist: follow Rebuild from tracker and nothing else here.
+   - A skill change asked in chat and `profile.md` exists: follow Updates under Skill tracker; with no `skills.csv`, that starts with Upgrade. If the same request also changes anything else or offers a document, apply the skill change this way, then continue as for Both files.
    - Neither file: first build. Only here, ask for a resume or LinkedIn profile unprompted, and follow Import.
    - `profile.md` and no `skills.csv`: follow Upgrade, then continue from step 2 for gaps only.
-   - `skills.csv` and no `profile.md`: keep the rows as they are and build the profile from them. In step 2, ask only about what the tracker does not hold.
+   - `skills.csv` and no `profile.md`: keep the rows as they are and build the profile from them. In step 2, ask only about what the tracker does not hold. For a skill change asked in chat, apply it to the tracker first (other rows unchanged), then build the profile.
    - Both files: update what changed.
 
-   On every path, follow Import for a resume or LinkedIn profile the user offers (on an upgrade, only after the tracker is seeded). Keep total career tenure distinct from years in the target specialty; do not infer production status, measurable outcomes, or skill depth from broad resume claims.
+   On every path but a rebuild, follow Import for a resume or LinkedIn profile the user offers (on an upgrade, only after the tracker is seeded). Keep total career tenure distinct from years in the target specialty; do not infer production status, measurable outcomes, or skill depth from broad resume claims.
 2. **Interview, one question per turn**, choosing the highest-value unknown next:
    1. Target roles and level.
    2. Core skills grouped as languages/frameworks, cloud/platform, data/AI, domain, leadership; which are strong, working or rusty.
@@ -39,19 +40,26 @@ Everything is read from and written to the job-search data folder (default `~/jo
    8. Deal-breakers.
 
    Clarify an ambiguous answer with one focused follow-up. Never re-ask an answered item.
-3. **Save** the tracker first (see Skill tracker), then `profile.md` with: Summary, Target roles, Skills (strong / working / rusty, built from the tracker), Experience, Domains, Locations, Employment types and rates, Preferences, Constraints, Search keywords (10-20 keyword and synonym combinations), Last updated.
+3. **Save** as Every save says: the tracker first (see Skill tracker), then `profile.md` with: Summary, Target roles, Skills (strong / working / rusty, built from the tracker), Experience, Domains, Locations, Employment types and rates, Preferences, Constraints, Search keywords (10-20 keyword and synonym combinations), Last updated.
 4. **Confirm.** Show a short recap and ask the user to confirm or correct it before any scan.
+
+## Every save
+
+These rules apply to every write of `profile.md`: full update, import, upgrade or rebuild.
+
+- **Unreadable tracker** (see Skill tracker): write neither file; name the problem and the row.
+- **Entry that is not a skill:** one already in the Skills section that the user has not agreed to move stays in the Skills section unchanged, even if it mentions an excluded skill. It gets no tracker row and is not an untracked skill. Do not ask about it again unless the user raises it.
+- **Skill with no tracker row:** with a readable tracker, for each such skill in the Skills section, name it and ask whether to add or drop it. Do not save `profile.md` before the answer. If the user says add, that is a tracker update (back up first).
+- **Excluded skills:** build the Skills section from the tracker and leave out skills with level `exclude`. Remove every search keyword combination that names an excluded skill (whole word, ignoring case: excluding `Java` keeps `JavaScript`). Invent no replacements. In a few lines, list what you removed, and say if fewer than 10 combinations remain.
 
 ## Rebuild from tracker
 
-For a rebuild asked for by the user, **job-scout** or a skill change in chat (save that change to `skills.csv` first). With no `skills.csv`, follow Upgrade instead.
+For a rebuild asked for by the user, **job-scout** or a skill change in chat, once `skills.csv` holds it. With no `skills.csv`, follow Upgrade instead.
 
 1. Change only the Skills section and Search keywords of `profile.md`. Make no document request, import or interview. Last updated stays as it was. The rebuild does not rewrite `skills.csv`.
-2. **Unreadable tracker** (see Skill tracker): write neither file; name the problem and the row.
-3. **Skill with no tracker row** in the Skills section: name it and ask whether to add or drop it, before saving `profile.md`. If the user says add, that is a tracker update (back up first).
-4. Build the Skills section from the tracker; leave out skills with level `exclude`.
-5. Remove every search keyword combination that names an excluded skill (whole word, ignoring case: excluding `Java` keeps `JavaScript`). Invent no replacements.
-6. Say in a few lines what changed: list what you removed, and say if fewer than 10 combinations remain.
+2. Apply Every save, then say in a few lines what changed.
+
+**A document offered with the request** is not part of the rebuild, which imports nothing. Finish the rebuild first, then import the file as a new document (see Skill tracker), and say so. If the rebuild stops (unreadable tracker), do not import the document and say it is still to be done.
 
 ## Upgrade
 
@@ -64,7 +72,9 @@ For a `profile.md` with no `skills.csv`.
 
 If the user also offers a document, first seed and confirm the tracker from the profile, then treat the document as a new document (see Skill tracker).
 
-If the user does not confirm, or the Skills section is missing or cannot be understood, write and change no file and say why. Do not fall back to a first build.
+If the upgrade started from a skill change asked in chat, write no tracker before the user confirms the rows. Then apply the change to the confirmed tracker and rebuild the profile, without asking for the change again.
+
+If the user does not confirm, or the Skills section is missing or cannot be understood, write and change no file and say why. Do not fall back to a first build. If a chat change was waiting, say the requested change was not applied, naming it.
 
 ## Import
 
@@ -91,7 +101,7 @@ If the user does not confirm, or the Skills section is missing or cannot be unde
 - **Confirmed answers:** a confirmed skill level or exclusion (in `skills.csv`, or in `profile.md` when there is no tracker) is not changed or dropped on any path unless the user changed it or approves the change. A document, an inference or a rebuild is not approval.
 - **First build:** with neither file, create the tracker from what was imported and answered.
 - **Existing profile:** if `profile.md` exists and `skills.csv` does not, fill the tracker from the profile's Skills section and ask the user to confirm it (see Upgrade).
-- **Updates:** when the user edits the file or asks in chat to add, change or exclude a skill, keep that change in `skills.csv` and rebuild the Skills section of `profile.md` from it (see Rebuild from tracker). The tracker wins over `profile.md`. Skills with level `exclude` are left out of the profile and its Search keywords. Skills with a blank level are listed as "level not set".
+- **Updates:** when the user edits the file or asks in chat to add, change or exclude a skill, keep that change in `skills.csv` and rebuild the Skills section of `profile.md` from it (see Rebuild from tracker). With a profile and no `skills.csv`, follow Upgrade first. The tracker wins over `profile.md`. Skills with level `exclude` are left out of the profile and its Search keywords. Skills with a blank level are listed as "level not set".
 - **New document:** existing rows stay unchanged unless the user approves each change, or all at once ("accept all"). Propose new skills; never add them silently. Never propose an excluded skill again.
 - **Unreadable tracker** (open or locked, missing columns, bad level, duplicate skill ignoring case, broken encoding): name the problem and the row, and do not overwrite the file until the user confirms a fix. A blank level is not a bad level.
 - **Backup:** before every rewrite, copy the current file to `skills.csv.bak` (one copy, replaced each time).
@@ -116,7 +126,8 @@ If the user does not confirm, or the Skills section is missing or cannot be unde
 
 - `profile.md` exists, has every section and a Last updated date, and the user confirmed the recap (a rebuild needs no recap).
 - No confirmed level or exclusion changed without the user's say.
-- `skills.csv` has the header above, and the profile's Skills section matches it with no excluded skill.
+- No profile entry or requested change was dropped without the user's say.
+- `skills.csv` has the header above, and the profile's Skills section matches it with no excluded skill (entries that are not skills aside).
 - Anything that could not be read was reported to the user.
 
 ## Efficiency
