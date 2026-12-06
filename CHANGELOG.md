@@ -1,5 +1,9 @@
 # Changelog
 
+## sdlc 0.3.0 - 2026-12-06
+
+- #52: every step names its phase (BA, dev or QA) and deliverable (`docs/sdlc/phases.md`); **review** writes a QA report (`docs/qa/<n>.md` and `.csv`); new **publish** skill copies discovery, spec and QA files to a shared folder (e.g. Google Drive) as `.docx` and `.csv`. To use it, create `.sdlc.local.yml` with `shared_folder: <path to your shared folder>` (git-ignored; **init** adds the line to `.gitignore`).
+
 ## career 0.3.2 - 2026-11-30
 
 - #50: no save, rebuild, upgrade or scan drops profile entries or a requested skill change without your say: entries that are not skills stay until you agree to move them, a chat change waits for the tracker upgrade, a document offered with a rebuild is imported afterwards, every save asks about untracked skills, and **job-scout** does not scan while the tracker is unreadable. First career eval cases.

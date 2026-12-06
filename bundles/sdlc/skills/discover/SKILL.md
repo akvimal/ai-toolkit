@@ -9,6 +9,8 @@ metadata:
 
 # discover - interview for bottlenecks
 
+Phase: BA. Deliverable: `docs/discovery/<n>.md`.
+
 Question bank and stop criteria: `docs/sdlc/interview-guide.md`. Read the issue first: `gh issue view <n> --comments`.
 
 ## Choose the mode
@@ -50,6 +52,8 @@ Write `docs/discovery/<n>.md`:
 ## Options               (2-3 options: approach, effort, trade-offs, which bottlenecks it removes)
 ## Decision              (filled after the user chooses)
 ```
+
+After writing it, run **publish** for the file (if that skill cannot be invoked, read `../publish/SKILL.md`). It copies the file to the shared folder when one is set, and only warns otherwise. Phases: `docs/sdlc/phases.md`.
 
 ## Efficiency
 

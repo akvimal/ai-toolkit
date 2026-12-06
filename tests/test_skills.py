@@ -398,6 +398,51 @@ def test_career_tracker_save_rules():
           "says to go ahead", "not checked against the tracker")
 
 
+def test_phases_and_publish():
+    root = SKILLS.parent.parent.parent
+    phases = (root / "docs/sdlc/phases.md").read_text(encoding="utf-8")
+    template = read("init/templates/docs/sdlc/phases.md")
+    check_true("#52 AC-1 init template matches docs/sdlc/phases.md", phases == template)
+    check("#52 AC-1 phases defines BA, dev and QA with steps", phases,
+          "BA", "intake, assess, discover, mockup, spec", "dev", "build, ship", "QA", "review")
+    check("#52 AC-1 phases lists the deliverables", phases,
+          "docs/discovery/<n>.md", "docs/specs/<n>.md", "branch, tests, PR",
+          "docs/qa/<n>.md", "docs/qa/<n>.csv", "id, test, result")
+    ba = {"intake": "issue", "assess": "issue", "discover": "docs/discovery/<n>.md",
+          "mockup": "mockup", "spec": "docs/specs/<n>.md"}
+    for name, deliverable in ba.items():
+        text = read(f"{name}/SKILL.md")
+        check(f"#52 AC-3 {name} names phase BA and its deliverable", text, "Phase: BA", "Deliverable:", deliverable)
+    for name in ("build", "ship"):
+        check(f"#52 AC-3 {name} names phase dev", read(f"{name}/SKILL.md"), "Phase: dev")
+    rev = read("review/SKILL.md")
+    check("#52 AC-3 review names phase QA and its deliverable", rev, "Phase: QA", "Deliverable:",
+          "docs/qa/<n>.md", "docs/qa/<n>.csv")
+    check("#52 AC-2 review writes both QA files on the PR branch with the verdict", rev,
+          "docs/qa/<n>.md", "docs/qa/<n>.csv", "on the pr branch", "verdict", "references/qa-report.md")
+    check("#52 AC-2 review on the Fast track writes them from the issue's ACs", rev, "fast track", "issue's acceptance")
+    check_true("#52 AC-2 QA report template exists", (SKILLS / "review/references/qa-report.md").is_file())
+    pub = read("publish/SKILL.md")
+    check("#52 AC-5 publish skill runs the script on docs files", pub,
+          "scripts/publish.py", ".sdlc.local.yml", "<shared folder>/<n>/", ".docx")
+    check("#52 AC-7 publish never fails the step", pub, "warn", "docs/", "never fail")
+    for name in ("discover", "spec", "review"):
+        check(f"#52 AC-5 {name} publishes its deliverable", read(f"{name}/SKILL.md"), "**publish**")
+    check("#52 AC-10 publish keeps the path out of the repo", pub, "never commit", "<shared folder>")
+    ignore = (root / ".gitignore").read_text(encoding="utf-8").splitlines()
+    check_true("#52 AC-4 .sdlc.local.yml is git-ignored", ".sdlc.local.yml" in ignore)
+    init = read("init/SKILL.md")
+    check("#52 AC-4 init adds the line to .gitignore when missing", init, ".sdlc.local.yml", ".gitignore", "when missing")
+    check("#52 AC-4 no real user path in the config example", init + pub, "<path to your shared folder>")
+    check_true("#52 AC-4 no personal path committed", "Users\\" not in init + pub + phases)
+    ver = lambda f, pat: re.search(pat, (root / f).read_text(encoding="utf-8")).group(1)
+    v = ver("bundles/sdlc/bundle.yaml", r"(?m)^version:\s*(\S+)")
+    check_true("#52 AC-11 versions match and are at least 0.3.0",
+              v == ver("bundles/sdlc/.claude-plugin/plugin.json", r'"version":\s*"([^"]+)"')
+              and tuple(map(int, v.split("."))) >= (0, 3, 0))
+    check("#52 AC-11 changelog line", (root / "CHANGELOG.md").read_text(encoding="utf-8"), f"sdlc {v}", "#52")
+
+
 if __name__ == "__main__":
     test_design_system()
     test_design_system_followups()
@@ -408,6 +453,7 @@ if __name__ == "__main__":
     test_career_skill_tracker()
     test_career_tracker_flows()
     test_career_tracker_save_rules()
+    test_phases_and_publish()
     failed = results.count(False)
     print(f"skill tests: {len(results) - failed}/{len(results)} passed")
     sys.exit(1 if failed else 0)

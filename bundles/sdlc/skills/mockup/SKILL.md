@@ -9,6 +9,8 @@ metadata:
 
 # mockup - decide, then mock consistently
 
+Phase: BA. Deliverable: the approved mockup (when the UI changes).
+
 Inputs: the issue, `docs/discovery/<n>.md` if present, `docs/sdlc/design-system.md` (required unless the decision is `mockup/not-needed`).
 
 ## 1. Decide (confirm the label)

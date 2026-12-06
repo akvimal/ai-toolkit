@@ -6,5 +6,5 @@ skills:
   - route
 instruction: |
   Follow the route skill. When it selects another step (intake, idea, assess, discover,
-  mockup, spec, build, ship, review, groom, init), load that skill by name and follow it fully.
+  mockup, spec, build, ship, review, groom, publish, init), load that skill by name and follow it fully.
   Never skip an approval gate.

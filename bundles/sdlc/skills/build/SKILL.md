@@ -9,6 +9,8 @@ metadata:
 
 # build - test-first implementation
 
+Phase: dev. Deliverables: the branch and the tests.
+
 ## 0. Definition of Ready check (refuse if it fails)
 
 Read `gh issue view <n>` and `docs/sdlc/definition-of-ready-done.md`.
