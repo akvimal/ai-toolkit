@@ -9,6 +9,8 @@ metadata:
 
 # intake - classify and route
 
+Phase: BA. Deliverable: the classified GitHub issue.
+
 Standards: `docs/sdlc/priority-rubric.md`, `docs/sdlc/nfr-triggers.md`. Missing → suggest **init**.
 Never write code in this skill.
 

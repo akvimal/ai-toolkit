@@ -9,6 +9,8 @@ metadata:
 
 # ship - verify, then open the PR
 
+Phase: dev. Deliverable: the pull request.
+
 ## 1. Verify (same as CI)
 
 Run the commands listed in `AGENTS.md` under "Quality checks", in order: lint, typecheck, unit tests with coverage, integration tests, security (dependency audit, Semgrep if installed), build.

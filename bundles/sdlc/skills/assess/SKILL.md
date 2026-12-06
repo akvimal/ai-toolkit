@@ -9,6 +9,8 @@ metadata:
 
 # assess - impact and priority
 
+Phase: BA. Deliverable: the issue's Impact section.
+
 Rules come from `docs/sdlc/priority-rubric.md` and `docs/sdlc/nfr-triggers.md`. The agent proposes; the user decides priority.
 
 ## Produce this Impact section (add it to the issue body)
