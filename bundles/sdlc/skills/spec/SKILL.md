@@ -9,6 +9,8 @@ metadata:
 
 # spec - acceptance criteria and NFRs
 
+Phase: BA. Deliverable: `docs/specs/<n>.md`.
+
 Inputs: the issue, `docs/discovery/<n>.md`, approved mockup, `docs/sdlc/nfr-baseline.md`, `docs/sdlc/nfr-triggers.md`, and the code the change touches (read it - name real modules and files).
 
 ## Write `docs/specs/<n>.md`
@@ -56,6 +58,10 @@ Solo is the default: the person you are working with accepts the change. A proje
 - Read the discovery file and the mockup notes, not the session history. Find affected modules with `grep`/`rg` and read only the relevant functions.
 - The spec stays within about 2 pages: one line per AC, one row per triggered NFR, no restated background.
 - For a large codebase, ask a sub-agent (delegated task with its own context, if your agent supports one) "which files handle <X>?" rather than scanning yourself.
+
+## Publish
+
+After writing or changing `docs/specs/<n>.md`, run **publish** for it (if that skill cannot be invoked, read `../publish/SKILL.md`). It warns and carries on when no shared folder is set.
 
 ## Gate
 

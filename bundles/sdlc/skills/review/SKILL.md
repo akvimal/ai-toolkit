@@ -9,6 +9,8 @@ metadata:
 
 # review - standards review (gate G4)
 
+Phase: QA. Deliverable: `docs/qa/<n>.md` and `docs/qa/<n>.csv`, with the verdict.
+
 Get the material: `gh pr view <pr> --json title,body,files,labels,closingIssuesReferences`, the linked issue's labels, and the spec path. On the Fast track there is no spec file: the issue's expected behaviour is AC-1 (further ones AC-2 ...); give the reviewer the issue number in place of the spec path. The diff itself is read by the reviewer agent, not here.
 
 Delegate the line-by-line code review to a reviewer sub-agent with fresh context, so the review is not graded by the session that wrote the code. Give it `references/reviewer-brief.md`, the PR number, the spec path and the NFR table. Without sub-agents, follow the brief yourself, starting from the diff as if seeing it for the first time. Then check the process items yourself:
@@ -22,6 +24,10 @@ Delegate the line-by-line code review to a reviewer sub-agent with fresh context
 5. **Scope**: nothing built that the spec did not ask for (gold-plating); no Must item delivered only in part.
 6. **UX**: built UI matches the approved mockup; empty/loading/error states present; only design-system components unless justified.
 7. **Maintainability**: follows `AGENTS.md` conventions; no dead code; names say what things do.
+
+## QA report
+
+Write the QA report on the PR branch with the verdict, using `references/qa-report.md`: `docs/qa/<n>.md` (AC to test map, NFR evidence, verdict) and `docs/qa/<n>.csv` (one row per AC: id, test, result). On the Fast track there is no spec: take the ACs from the issue's acceptance behaviour (AC-1 ...). Commit both files to the PR branch, then run **publish** for them (if that skill cannot be invoked, read `../publish/SKILL.md`); it warns and carries on when no shared folder is set.
 
 ## Output
 

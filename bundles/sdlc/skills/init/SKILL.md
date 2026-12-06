@@ -58,6 +58,8 @@ List every file you will create or change, then copy after a yes:
 In `.claude/settings.json`, replace `OWNER/ai-toolkit` with the toolkit's GitHub repo if it has been pushed (keep `"ref": "stable"` so the project gets released versions only); if it is used only locally, remove the `extraKnownMarketplaces` block and keep `enabledPlugins`.
 <!-- /agent-specific -->
 
+Also make sure `.gitignore` lists `.sdlc.local.yml` (the per-person shared-folder path for **publish**); add the line when missing, and never write a real path into the repo. Tell the user to create it as `shared_folder: <path to your shared folder>` if they want BA and QA files copied to a shared folder.
+
 ## 3. GitHub setup
 
 1. Run `bash scripts/setup-labels.sh` (creates or updates all labels).
