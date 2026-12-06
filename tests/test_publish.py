@@ -134,7 +134,7 @@ def test_fallback():
     with tempfile.TemporaryDirectory() as tmp:
         repo, shared = make_repo(tmp)
 
-        def boom(_text):
+        def boom(*a):
             raise ValueError("bad")
         mod.to_docx = boom
         buf = io.StringIO()
@@ -143,6 +143,21 @@ def test_fallback():
         names = sorted(p.name for p in (shared / "7").iterdir())
         check("AC-8 failed conversion copies the md with a warning, others still publish",
               code == 0 and names == ["qa.csv", "spec.md"] and "warn" in buf.getvalue().lower(), f"{names}")
+        check("AC-8 no temp file left and no docx", not any(n.endswith(".tmp") or n.endswith(".docx") for n in names))
+
+
+def test_robustness():
+    with tempfile.TemporaryDirectory() as tmp:
+        repo, shared = make_repo(tmp)
+        body = "# T\n\nbad \x01 \x1b char\n\n| **H** | a \| b |\n|---|---|\n| x | y |\n\n```\n# not a heading\n```\n"
+        (repo / "docs/specs/7.md").write_text(body, encoding="utf-8")
+        code, out = run(repo, "7", "docs/specs/7.md")
+        check("AC-6 control characters give a well-formed docx", code == 0 and (shared / "7/spec.docx").exists(), out)
+        xml = docx_text(shared / "7/spec.docx")
+        check("AC-6 fenced # line is not a heading, escaped pipe stays in one cell",
+              xml.count('w:val="Heading1"') == 1 and "a | b" in xml and "not a heading" in xml)
+        code, out = run(repo, "7", "docs/specs/7.md", "--repo")
+        check("AC-9 --repo without a folder is refused, no traceback", code == 2 and "Traceback" not in out, out)
 
 
 def test_validation():
@@ -152,7 +167,8 @@ def test_validation():
         (repo / "README.md").write_text("x", encoding="utf-8")
         (repo / "docs/big.md").write_text("a" * (1024 * 1024 + 1), encoding="utf-8")
         (repo / "docs/x.txt").write_text("x", encoding="utf-8")
-        cases = [("7/../x", "docs/specs/7.md"), ("0", "docs/specs/7.md"), ("-1", "docs/specs/7.md"),
+        (repo / "docs/specs/8.md").write_text("x", encoding="utf-8")
+        cases = [("7", "docs/specs/8.md"), ("7", "docs/big.md"), ("7/../x", "docs/specs/7.md"), ("0", "docs/specs/7.md"), ("-1", "docs/specs/7.md"),
                  ("abc", "docs/specs/7.md"), ("../7", "docs/specs/7.md"),
                  ("7", "../secret.md"), ("7", "README.md"), ("7", "docs/../README.md"),
                  ("7", str(Path(tmp) / "secret.md")), ("7", "docs/big.md"), ("7", "docs/x.txt"),
@@ -168,6 +184,7 @@ if __name__ == "__main__":
     test_publish_repo_unchanged()
     test_unavailable()
     test_fallback()
+    test_robustness()
     test_validation()
     failed = results.count(False)
     print(f"publish tests: {len(results) - failed}/{len(results)} passed")

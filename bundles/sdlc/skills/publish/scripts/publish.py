@@ -24,6 +24,14 @@ class Refused(Exception):
     pass
 
 
+class ConversionError(Exception):
+    pass
+
+
+FOLDERS = {"discovery": "discovery", "specs": "spec", "qa": "qa"}
+BAD_XML = re.compile("[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
+
+
 def read_folder(repo: Path):
     cfg = repo / CONFIG
     if not cfg.is_file():
@@ -38,7 +46,7 @@ def read_folder(repo: Path):
     return None
 
 
-def check_source(repo: Path, src: str) -> Path:
+def check_source(repo: Path, n: str, src: str) -> Path:
     if "\x00" in src or Path(src).is_absolute():
         raise Refused(f"source must be a path inside docs/: {src!r}")
     docs = (repo / "docs").resolve()
@@ -49,6 +57,8 @@ def check_source(repo: Path, src: str) -> Path:
         raise Refused(f"source must be inside docs/: {src!r}") from None
     if p.suffix not in (".md", ".csv"):
         raise Refused(f"only .md and .csv can be published: {src!r}")
+    if p.parent.parent != docs or p.parent.name not in FOLDERS or p.stem != n:
+        raise Refused(f"source must be docs/<discovery|specs|qa>/{n}.md or .csv: {src!r}")
     if not p.is_file():
         raise Refused(f"no such file: {src!r}")
     if p.stat().st_size > MAX_BYTES:
@@ -57,14 +67,14 @@ def check_source(repo: Path, src: str) -> Path:
 
 
 def out_name(p: Path) -> str:
-    base = p.parent.name if p.parent.name != "docs" else p.stem
-    return {"specs": "spec"}.get(base, base)
+    return FOLDERS[p.parent.name]
 
 
 # ---- Markdown subset -> docx --------------------------------------------------------------
 
 def runs(text: str) -> str:
     out = []
+    text = BAD_XML.sub("�", text)
     for i, part in enumerate(re.split(r"\*\*(.+?)\*\*", text)):
         if part == "":
             continue
@@ -91,7 +101,7 @@ def table(rows):
         cells = r + [""] * (cols - len(r))
         x.append("<w:tr>" + "".join(
             "<w:tc><w:tcPr><w:tcW w:w=\"0\" w:type=\"auto\"/></w:tcPr>"
-            f"<w:p>{runs(('**' + c + '**') if ri == 0 and c else c)}</w:p></w:tc>" for c in cells) + "</w:tr>")
+            f"<w:p>{runs(('**' + c + '**') if ri == 0 and c and '**' not in c else c)}</w:p></w:tc>" for c in cells) + "</w:tr>")
     x.append("</w:tbl>")
     return "".join(x)
 
@@ -104,10 +114,19 @@ def body_xml(md: str) -> str:
             out.append(table(rows))
             out.append("<w:p/>")
             rows = []
+    fenced = False
     for line in md.splitlines():
         s = line.rstrip()
+        if s.lstrip().startswith("```"):
+            flush()
+            fenced = not fenced
+            continue
+        if fenced:
+            if s.strip():
+                out.append(para(s))
+            continue
         if re.match(r"^\s*\|.*\|\s*$", s):
-            cells = [c.strip() for c in s.strip().strip("|").split("|")]
+            cells = [c.strip().replace("\\|", "|") for c in re.split(r"(?<!\\)\|", s.strip().strip("|"))]
             if all(re.fullmatch(r":?-{3,}:?", c) for c in cells if c) and any(cells):
                 continue
             rows.append(cells)
@@ -175,6 +194,15 @@ def to_docx(md: str, dest: Path):
 
 # ---- main ----------------------------------------------------------------------------------
 
+def convert(p: Path, dest: Path):
+    try:
+        to_docx(p.read_text(encoding="utf-8", errors="replace"), dest)
+    except OSError:
+        raise
+    except Exception as e:
+        raise ConversionError(str(e)) from e
+
+
 def put(tmp: Path, final: Path, writer):
     try:
         writer(tmp)
@@ -189,6 +217,9 @@ def main(argv=None):
     repo = Path.cwd()
     if "--repo" in args:
         i = args.index("--repo")
+        if i + 1 >= len(args):
+            print("refused: --repo needs a folder", file=sys.stderr)
+            return 2
         repo = Path(args[i + 1])
         del args[i:i + 2]
     try:
@@ -196,7 +227,7 @@ def main(argv=None):
             raise Refused("usage: publish.py [--repo DIR] <issue-number> <docs/file> [...]")
         if not re.fullmatch(r"[1-9][0-9]{0,8}", args[0]):
             raise Refused(f"issue number must be a positive integer: {args[0]!r}")
-        n, sources = args[0], [check_source(repo, s) for s in args[1:]]
+        n, sources = args[0], [check_source(repo, args[0], s) for s in args[1:]]
     except Refused as e:
         print(f"refused: {e}", file=sys.stderr)
         return 2
@@ -228,9 +259,8 @@ def main(argv=None):
             else:
                 final = target / f"{name}.docx"
                 try:
-                    put(target / f".{name}.docx.tmp", final,
-                        lambda t, p=p: to_docx(p.read_text(encoding="utf-8", errors="replace"), t))
-                except Exception:
+                    put(target / f".{name}.docx.tmp", final, lambda t, p=p: convert(p, t))
+                except ConversionError:
                     print(f"warning: could not convert {p.name} to .docx; copying it as .md instead.")
                     final = target / f"{name}.md"
                     put(target / f".{name}.md.tmp", final, lambda t, p=p: shutil.copyfile(p, t))

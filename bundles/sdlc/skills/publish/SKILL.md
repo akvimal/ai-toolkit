@@ -17,7 +17,7 @@ Phase: any (called by **discover**, **spec** and **review**). One-way copy; `doc
 2. Run `python <this skill's folder>/scripts/publish.py <n> <file> [<file> ...]` from the repo root.
 3. Report its output in one line. It prints `<shared folder>/<n>/<name>`; show exactly that, never the real path.
 
-What the script does: reads `shared_folder` from `.sdlc.local.yml`; writes `<shared folder>/<n>/discovery.docx`, `spec.docx`, `qa.docx` and `qa.csv`; overwrites those names and touches nothing else. Only `docs/**/*.md` and `*.csv` up to 1 MB are accepted, and `<n>` must be a positive integer.
+What the script does: reads `shared_folder` from `.sdlc.local.yml`; writes `<shared folder>/<n>/discovery.docx`, `spec.docx`, `qa.docx` and `qa.csv`; overwrites those names and touches nothing else. Only `docs/{discovery,specs,qa}/<n>.md` and `<n>.csv` up to 1 MB are accepted, and `<n>` must be a positive integer. Put the path alone on the `shared_folder:` line (no trailing `# comment`).
 
 ## Setup
 

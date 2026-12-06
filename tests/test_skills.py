@@ -435,8 +435,7 @@ def test_phases_and_publish():
     check("#52 AC-4 init adds the line to .gitignore when missing", init, ".sdlc.local.yml", ".gitignore", "when missing")
     check("#52 AC-4 no real user path in the config example", init + pub, "<path to your shared folder>")
     check_true("#52 AC-4 no personal path committed", "Users\\" not in init + pub + phases)
-    import re as _re
-    ver = lambda f, pat: _re.search(pat, (root / f).read_text(encoding="utf-8")).group(1)
+    ver = lambda f, pat: re.search(pat, (root / f).read_text(encoding="utf-8")).group(1)
     v = ver("bundles/sdlc/bundle.yaml", r"(?m)^version:\s*(\S+)")
     check_true("#52 AC-11 versions match and are at least 0.3.0",
               v == ver("bundles/sdlc/.claude-plugin/plugin.json", r'"version":\s*"([^"]+)"')
